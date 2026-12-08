@@ -1158,3 +1158,176 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     }catch(e){ return _open.call(this, url); }
   };
 })();
+
+/* ══════════════════════════════════════════════════════════
+   update25 ① — লগইন / রেজিস্টার চাপলে পুরো পর্দা জুড়ে লোডিং
+   (হোম পেজ আঁকা না হওয়া পর্যন্ত থাকে; ভুল হলে সঙ্গে সঙ্গে সরে যায়)
+   আগের doLogin / doRegister / signInWithGoogle যেমন ছিল তেমনই চলে — শুধু বাইরে থেকে মোড়া।
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  if(window.__ezAuthLd) return; window.__ezAuthLd = true;
+  const L = {
+    en:{w:'Please wait…',li:'Signing you in…',rg:'Creating your account…'},
+    bn:{w:'অনুগ্রহ করে অপেক্ষা করুন…',li:'আপনাকে লগইন করানো হচ্ছে…',rg:'আপনার অ্যাকাউন্ট তৈরি হচ্ছে…'},
+    ur:{w:'براہ کرم انتظار کریں…',li:'آپ کو لاگ اِن کیا جا رہا ہے…',rg:'آپ کا اکاؤنٹ بن رہا ہے…'},
+    hi:{w:'कृपया प्रतीक्षा करें…',li:'आपको लॉग इन किया जा रहा है…',rg:'आपका अकाउंट बन रहा है…'},
+    ar:{w:'يرجى الانتظار…',li:'جارٍ تسجيل دخولك…',rg:'جارٍ إنشاء حسابك…'},
+    fr:{w:'Veuillez patienter…',li:'Connexion en cours…',rg:'Création de votre compte…'},
+    es:{w:'Por favor espera…',li:'Iniciando sesión…',rg:'Creando tu cuenta…'},
+    id:{w:'Mohon tunggu…',li:'Sedang masuk…',rg:'Membuat akun Anda…'},
+    tr:{w:'Lütfen bekleyin…',li:'Giriş yapılıyor…',rg:'Hesabınız oluşturuluyor…'},
+    pt:{w:'Aguarde…',li:'Entrando…',rg:'Criando sua conta…'}
+  };
+  let timer = null;
+  const lang = ()=>{ try{ return (typeof S!=='undefined' && S && L[S.lang]) ? S.lang : 'en'; }catch(e){ return 'en'; } };
+  function box(){
+    let e = document.getElementById('ezAuthLd');
+    if(!e){
+      e = document.createElement('div'); e.id = 'ezAuthLd';
+      e.innerHTML = '<div class="ez-ring"></div><div class="ez-lt"></div><div class="ez-ls"></div>';
+      document.body.appendChild(e);
+    }
+    return e;
+  }
+  function show(kind){
+    const e = box(), t = L[lang()];
+    e.querySelector('.ez-lt').textContent = t.w;
+    e.querySelector('.ez-ls').textContent = t[kind] || '';
+    e.classList.add('on');
+    clearTimeout(timer); timer = setTimeout(hide, 25000);       // নিরাপত্তা: ২৫ সেকেন্ডে নিজে বন্ধ
+  }
+  function hide(){
+    const e = document.getElementById('ezAuthLd'); if(e) e.classList.remove('on');
+    clearTimeout(timer);
+  }
+  function settle(){
+    const t0 = Date.now();
+    (function chk(){
+      let done = false, failed = false;
+      try{
+        const pg = (typeof S!=='undefined' && S) ? S.page : '';
+        done   = !!document.querySelector('.bnav') || (pg && ['login','register','forgot'].indexOf(pg) < 0);
+        failed = !(typeof S!=='undefined' && S && S.user);
+      }catch(e){}
+      if(done || failed || Date.now() - t0 > 10000) hide(); else setTimeout(chk, 150);
+    })();
+  }
+  function wrap(name, kind){
+    const o = window[name]; if(typeof o !== 'function') return;
+    window[name] = async function(){
+      show(kind);
+      try{ return await o.apply(this, arguments); }
+      finally{ settle(); }
+    };
+  }
+  wrap('doLogin','li'); wrap('doRegister','rg'); wrap('signInWithGoogle','li');
+})();
+
+/* ══════════════════════════════════════════════════════════
+   update25 ② — ওয়ালেট ট্যাবে আয়-ব্যয়ের সারাংশ ও তালিকা
+   • আয়: অফারওয়াল (postback_logs) + অনুমোদিত সোশ্যাল টাস্ক (submissions)
+   • ব্যয়: উইথড্র (withdrawals) — আগের "উইথড্র ইতিহাস" যেমন ছিল তেমনই নিচে থাকে
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  if(window.__ezWalletTx) return; window.__ezWalletTx = true;
+  const L = {
+    en:{t:'Income & Withdrawals',o:'Offers done',i:'Total income',w:'Withdrawn',off:'Offer reward',soc:'Social task reward',wd:'Withdrawal',more:'Show more',none:'No activity yet',rev:'Reversed',rj:'Rejected'},
+    bn:{t:'আয় ও উইথড্র',o:'সম্পন্ন অফার',i:'মোট আয়',w:'উইথড্র করা',off:'অফারের রিওয়ার্ড',soc:'সোশ্যাল টাস্কের রিওয়ার্ড',wd:'উইথড্র',more:'আরও দেখুন',none:'এখনো কোনো লেনদেন নেই',rev:'বাতিল',rj:'প্রত্যাখ্যাত'},
+    ur:{t:'آمدنی اور نکاسی',o:'مکمل آفرز',i:'کل آمدنی',w:'نکالی گئی رقم',off:'آفر کا انعام',soc:'سوشل ٹاسک کا انعام',wd:'نکاسی',more:'مزید دیکھیں',none:'ابھی کوئی سرگرمی نہیں',rev:'منسوخ',rj:'مسترد'},
+    hi:{t:'आय और निकासी',o:'पूरे ऑफ़र',i:'कुल आय',w:'निकाली गई',off:'ऑफ़र का इनाम',soc:'सोशल टास्क का इनाम',wd:'निकासी',more:'और देखें',none:'अभी कोई गतिविधि नहीं',rev:'रद्द',rj:'अस्वीकृत'},
+    ar:{t:'الأرباح والسحوبات',o:'العروض المكتملة',i:'إجمالي الأرباح',w:'المسحوب',off:'مكافأة عرض',soc:'مكافأة مهمة اجتماعية',wd:'سحب',more:'عرض المزيد',none:'لا يوجد نشاط بعد',rev:'ملغى',rj:'مرفوض'},
+    fr:{t:'Gains et retraits',o:'Offres terminées',i:'Gains totaux',w:'Retiré',off:'Récompense d’offre',soc:'Récompense de tâche sociale',wd:'Retrait',more:'Voir plus',none:'Aucune activité',rev:'Annulé',rj:'Refusé'},
+    es:{t:'Ingresos y retiros',o:'Ofertas hechas',i:'Ingresos totales',w:'Retirado',off:'Recompensa de oferta',soc:'Recompensa de tarea social',wd:'Retiro',more:'Ver más',none:'Aún sin actividad',rev:'Revertido',rj:'Rechazado'},
+    id:{t:'Pendapatan & Penarikan',o:'Penawaran selesai',i:'Total pendapatan',w:'Ditarik',off:'Hadiah penawaran',soc:'Hadiah tugas sosial',wd:'Penarikan',more:'Lihat lagi',none:'Belum ada aktivitas',rev:'Dibatalkan',rj:'Ditolak'},
+    tr:{t:'Kazanç ve Çekimler',o:'Tamamlanan teklif',i:'Toplam kazanç',w:'Çekilen',off:'Teklif ödülü',soc:'Sosyal görev ödülü',wd:'Çekim',more:'Daha fazla',none:'Henüz hareket yok',rev:'İptal',rj:'Reddedildi'},
+    pt:{t:'Ganhos e Saques',o:'Ofertas feitas',i:'Ganhos totais',w:'Sacado',off:'Recompensa de oferta',soc:'Recompensa de tarefa social',wd:'Saque',more:'Ver mais',none:'Nenhuma atividade',rev:'Revertido',rj:'Rejeitado'}
+  };
+  const tx = k => { try{ return (L[S.lang]||L.en)[k] || L.en[k]; }catch(e){ return L.en[k]; } };
+  const esc = s => (typeof escapeHtml === 'function') ? escapeHtml(String(s==null?'':s)) : String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const money = n => (typeof fmt$ === 'function') ? fmt$(n) : '$' + (Number(n)||0).toFixed(2);
+  const toMs = v => { if(v==null) return 0; if(typeof v==='number') return v; if(/^\d+$/.test(String(v))) return Number(v); const t = Date.parse(v); return isNaN(t) ? 0 : t; };
+  const dstr = v => { const m = toMs(v); return m ? new Date(m).toLocaleDateString() : '—'; };
+  const pretty = s => { s = String(s||'').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : tx('off'); };
+  const isRev = s => /revers|charge|reject|fail|cancel|fraud/i.test(String(s||''));
+
+  // বাক্স বসানো: "উইথড্র ইতিহাস" শিরোনামের ঠিক আগে
+  const _bw = window.buildWallet;
+  if(typeof _bw === 'function'){
+    window.buildWallet = function(){
+      const h = _bw.apply(this, arguments);
+      const box = '<div class="sl">' + esc(tx('t')) + '</div><div class="ez-wsum" id="ezWSum"></div><div id="ezTx"></div>';
+      const k = '<div class="sl">', i = h.indexOf(k);
+      return i < 0 ? h + box : h.slice(0, i) + box + h.slice(i);
+    };
+  }
+
+  let ITEMS = [], SHOWN = 0;
+  function paint(){
+    const list = document.getElementById('ezTx'); if(!list) return;
+    const part = ITEMS.slice(0, SHOWN);
+    list.innerHTML = part.map(it => {
+      let cls = 'ez-amt-in', sign = '+', st = '';
+      if(it.dir === 'out'){ cls = it.rj ? 'ez-amt-rev' : 'ez-amt-out'; sign = it.rj ? '' : '−'; }
+      if(it.rev){ cls = 'ez-amt-rev'; sign = ''; st = ' · ' + esc(tx('rev')); }
+      if(it.rj){ st = ' · ' + esc(tx('rj')); }
+      return '<div class="arow"><div class="arow-l">'
+        + '<div class="fw6 sm dfc" style="gap:7px"><span>' + it.ic + '</span><span>' + esc(it.label) + '</span></div>'
+        + '<div class="xs mu mt8">🗓 ' + esc(dstr(it.ts)) + st + '</div></div>'
+        + '<span class="' + cls + '">' + sign + money(it.amt) + '</span></div>';
+    }).join('');
+    if(!ITEMS.length){
+      list.innerHTML = '<div class="empty"><div class="ein">📭</div><div class="etx">' + esc(tx('none')) + '</div></div>';
+    } else if(SHOWN < ITEMS.length){
+      list.innerHTML += '<button class="ez-tx-more" id="ezTxMore">' + esc(tx('more')) + '</button>';
+      const b = document.getElementById('ezTxMore');
+      if(b) b.onclick = () => { SHOWN += 20; paint(); };
+    }
+  }
+  async function loadTx(){
+    const list = document.getElementById('ezTx'), sum = document.getElementById('ezWSum');
+    if(!list || typeof S === 'undefined' || !S.user || typeof sb === 'undefined') return;
+    list.innerHTML = '<div style="text-align:center;padding:14px;color:#64748b;font-size:13px">⏳</div>';
+    const uid = S.user.uid;
+    const q = async fn => { try{ const r = await fn(); return (r && !r.error && r.data) ? r.data : []; }catch(e){ return []; } };
+    const [pb, sub, wd] = await Promise.all([
+      q(() => sb.from('postback_logs').select('platform,amount,status,created_at').eq('uid', uid).order('created_at', {ascending:false}).limit(200)),
+      q(() => sb.from('submissions').select('task_title,reward,status,created_at').eq('uid', uid).eq('status', 'approved').order('created_at', {ascending:false}).limit(100)),
+      q(() => sb.from('withdrawals').select('amount,method,status,created_at').eq('uid', uid).order('created_at', {ascending:false}).limit(100))
+    ]);
+    ITEMS = [];
+    let income = 0, offers = 0, out = 0;
+    pb.forEach(r => {
+      const a = parseFloat(r.amount) || 0; if(a <= 0) return;
+      const rev = isRev(r.status);
+      if(!rev){ income += a; offers++; }
+      ITEMS.push({dir:'in', ic:'🎯', label: pretty(r.platform) + ' · ' + tx('off'), amt:a, ts:r.created_at, rev});
+    });
+    sub.forEach(r => {
+      const a = parseFloat(r.reward) || 0; if(a <= 0) return;
+      income += a;
+      ITEMS.push({dir:'in', ic:'👍', label: (r.task_title ? r.task_title + ' · ' : '') + tx('soc'), amt:a, ts:r.created_at});
+    });
+    wd.forEach(r => {
+      const a = parseFloat(r.amount) || 0; if(a <= 0) return;
+      const rj = String(r.status||'') === 'rejected';
+      if(!rj) out += a;
+      let m = r.method || ''; try{ if(typeof CFG !== 'undefined' && CFG.methodEmoji && CFG.methodEmoji[m]) m = CFG.methodEmoji[m]; }catch(e){}
+      ITEMS.push({dir:'out', ic:'💸', label: tx('wd') + (m ? ' · ' + m : ''), amt:a, ts:r.created_at, rj});
+    });
+    ITEMS.sort((a, b) => toMs(b.ts) - toMs(a.ts));
+    SHOWN = 20;
+    if(sum) sum.innerHTML =
+        '<div><b>' + offers + '</b><span>' + esc(tx('o')) + '</span></div>'
+      + '<div><b>' + money(income) + '</b><span>' + esc(tx('i')) + '</span></div>'
+      + '<div><b>' + money(out) + '</b><span>' + esc(tx('w')) + '</span></div>';
+    paint();
+  }
+  const _lh = window.loadWithdrawHistory;
+  if(typeof _lh === 'function'){
+    window.loadWithdrawHistory = function(){
+      const r = _lh.apply(this, arguments);
+      try{ loadTx(); }catch(e){}
+      return r;
+    };
+  }
+})();

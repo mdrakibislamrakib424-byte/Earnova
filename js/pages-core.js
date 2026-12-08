@@ -1,4 +1,4 @@
-  // ⚠️ ফিক্স: App-এর প্রায় ২২টা জায়গায় সরাসরি `S.page='x';render();` লেখা
+// ⚠️ ফিক্স: App-এর প্রায় ২২টা জায়গায় সরাসরি `S.page='x';render();` লেখা
 // আছে, navTo() ব্যবহার না করেই (যেমন leaderboard/offers/home-এর অনেক
 // শর্টকাট বাটন) — সেই পথগুলোতে navTo()-এর ভেতরের page-entry-ad চেক
 // একদমই ট্রিগার হতো না। এখানে render()-এ একটা fallback হুক যোগ করা
@@ -135,7 +135,7 @@ function buildWelcome(){
 
     <!-- Header -->
     <div style="width:100%;padding:18px 20px;display:flex;align-items:center;justify-content:space-between">
-      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff">◆ EARNOVA</div>
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff">◆ Cash Dollar</div>
       <button onclick="S.page='login';renderAuth()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 16px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">${T('loginBtn')}</button>
     </div>
 
@@ -168,7 +168,7 @@ function buildWelcome(){
           <iframe
             style="position:absolute;top:0;left:0;width:100%;height:100%;border:none"
             src="https://www.youtube.com/embed/VIDEO_ID_HERE"
-            title="How to earn on EARNOVA"
+            title="How to earn on Cash Dollar"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen>
           </iframe>
@@ -613,6 +613,7 @@ function buildBottomNav(){
   const pages=[
     {p:'home',   ic:NAV_ICONS.home,   lb:T('db'),        img:'icons/nav-home.png'},
     {p:'spin',   ic:NAV_ICONS.spin,   lb:T('navSpin'),   img:'icons/nav-spin.png'},
+    {p:'wallet', ic:NAV_ICONS.wallet, lb:T('wl'),        img:'icons/nav-wallet.png'},
     {p:'social', ic:NAV_ICONS.social, lb:T('navSocial'), img:'icons/nav-social.png'},
     {p:'profile',ic:NAV_ICONS.user,   lb:T('pr'),        img:'icons/nav-profile.png'},
   ];
@@ -1199,7 +1200,7 @@ function buildHome(){
   ${S.noticeQueue.length>0?`<div class="nc-item mt16" id="homeNotice"><div class="nc-dot"></div><div style="flex:1"><div class="fw6 sm">📢 ${T('nt')}</div></div><button class="btn bp bau bsm">${T('vn')}</button></div>`:''}
   <div class="div mt16"></div>
   <div style="text-align:center;padding:8px 0 20px">
-    <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.09em;font-weight:700;margin-bottom:6px">◆ EARNOVA</div>
+    <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.09em;font-weight:700;margin-bottom:6px">◆ Cash Dollar</div>
     <div style="font-size:10px;color:#cbd5e1">${T('copyrightText')}</div>
   </div>`;
 }

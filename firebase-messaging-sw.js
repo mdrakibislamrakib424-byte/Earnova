@@ -1,4 +1,4 @@
-// EARNOVA — Firebase Messaging Service Worker
+// Cash Dollar — Firebase Messaging Service Worker
 // App বন্ধ থাকলেও background push notification দেখাবে
 // ⚠️ এই ফাইলে FCM_CONFIG এর সাথে হুবহু একই values বসান
 
@@ -18,7 +18,7 @@ const messaging = firebase.messaging();
 
 // Background notification handler
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || 'EARNOVA';
+  const title = payload.notification?.title || 'Cash Dollar';
   const body  = payload.notification?.body  || '';
   const url   = payload.data?.url || '/';
 

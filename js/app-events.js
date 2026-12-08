@@ -650,7 +650,7 @@ function startLiveTicker(){
   if(!ticker||!tickerText) return;
   ticker.style.display='block';
   const msgs=[
-    '🌍 Welcome to EARNOVA — Earn Real Money Online!',
+    '🌍 Welcome to Cash Dollar — Earn Real Money Online!',
     '💰 Complete offers & earn real cash — Withdraw via bKash, PayPal, USDT',
     '👥 Refer friends and unlock withdrawals faster!',
     '🎯 New offers available — Complete tasks and earn today!',
@@ -706,7 +706,7 @@ async function startActivityToasts(){
       const masked = raw.length>4 ? raw.slice(0,2)+'***' : raw[0]+'**';
       toasts.push({
         id: toastId,
-        msg: `👥 <strong>${masked}</strong> just joined EARNOVA!`,
+        msg: `👥 <strong>${masked}</strong> just joined Cash Dollar!`,
         color: 'blue'
       });
     });
@@ -1154,7 +1154,7 @@ function initOfflineDetection(){
 // localStorage flag দিয়ে একবারই দেখানো হয় (per-device) — পরবর্তীতে
 // আবার login করলেও এটা দ্বিতীয়বার দেখাবে না
 const ONBOARDING_SLIDES = [
-  { icon:'🎯', title:'Welcome to EARNOVA!', desc:'Complete simple offers, watch ads, and earn real money — right from your phone.' },
+  { icon:'🎯', title:'Welcome to Cash Dollar!', desc:'Complete simple offers, watch ads, and earn real money — right from your phone.' },
   { icon:'📺', title:'Watch & Earn', desc:'Tap "Watch & Earn" to watch a short video and get instant balance — no purchase needed.' },
   { icon:'👥', title:'Invite & Earn More', desc:'Share your referral code with friends — earn a bonus every time someone joins using it.' },
   { icon:'💳', title:'Withdraw Anytime', desc:'Once you reach the minimum balance, cash out via bKash, Nagad, PayPal, USDT and more.' },

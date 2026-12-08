@@ -884,13 +884,13 @@ async function submitTaskProof(taskId){
 // ─── FAQ PAGE ─────────────────────────────────────────
 function buildFAQ(){
   const faqs=[
-    {q:'How do I earn money on EARNOVA?',a:'You can earn by completing CPA offers, watching ads, completing surveys, installing apps, and referring friends. Each completed task credits your account balance.'},
+    {q:'How do I earn money on Cash Dollar?',a:'You can earn by completing CPA offers, watching ads, completing surveys, installing apps, and referring friends. Each completed task credits your account balance.'},
     {q:'What is the minimum withdrawal amount?',a:'The minimum withdrawal amount is $12.00 USD. You also need at least 5 active referrals to unlock withdrawals.'},
     {q:'How long does withdrawal take?',a:'Withdrawals are processed within 3–7 business days. Once approved by admin, payment is sent to your chosen method (bKash, Nagad, PayPal, USDT, etc.).'},
     {q:'What payment methods are supported?',a:'We support bKash, Nagad, PayPal, Visa/Mastercard, Payoneer, and USDT (TRC20). Select your preferred method during withdrawal.'},
     {q:'How does the referral system work?',a:'Share your unique referral code with friends. When they sign up and become active users (watch at least 1 ad), they count as your active referrals. You earn a bonus for each referral.'},
     {q:'Why do I need to watch ads to unlock offerwalls?',a:'Watching 4 ads unlocks the whole offerwall page for 24 hours. This helps us maintain the platform and ensures only genuine users access premium offers.'},
-    {q:'Is EARNOVA available worldwide?',a:'Yes! EARNOVA is available worldwide. Earning rates vary by country — users from the US, UK, Canada, Australia earn higher rates ($0.50/offer) compared to other regions ($0.10–$0.30/offer).'},
+    {q:'Is Cash Dollar available worldwide?',a:'Yes! Cash Dollar is available worldwide. Earning rates vary by country — users from the US, UK, Canada, Australia earn higher rates ($0.50/offer) compared to other regions ($0.10–$0.30/offer).'},
     {q:'How do I verify my email?',a:'After registration, a verification link is sent to your email. Click the link, then come back to the app and click "I\'ve Verified". Email verification is required to use the platform.'},
     {q:'Can I create multiple accounts?',a:'No. Only 2 accounts are allowed per device. Creating multiple accounts to abuse the system will result in a permanent ban.'},
     {q:'What happens if my withdrawal is rejected?',a:'If your withdrawal is rejected, your balance is not deducted. Rejections usually happen due to unmet requirements (insufficient balance or referrals). Contact support for details.'},

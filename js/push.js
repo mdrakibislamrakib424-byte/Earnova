@@ -39,7 +39,7 @@ const _pushInitDone = (async function initFCM(){
       // চাইলেও নির্দিষ্ট ধরনের notification (যেমন শুধু balance আপডেট)
       // বন্ধ/চালু করতে পারে না, ফোনের Settings-এ গিয়ে হয় সব বন্ধ নয়তো
       // সব চালু রাখতে হয়। এখন প্রতিটা ক্যাটাগরির জন্য আলাদা চ্যানেল থাকায়
-      // ইউজার ফোনের Settings → Apps → EARNOVA → Notifications থেকেই
+      // ইউজার ফোনের Settings → Apps → Cash Dollar → Notifications থেকেই
       // নির্দিষ্ট ক্যাটাগরি বন্ধ করতে পারবে।
       try{
         await PushNotifications.createChannel({ id:'balance', name:'Balance & Withdrawal Updates', description:'উইথড্র স্ট্যাটাস ও ব্যালেন্স আপডেট', importance:4, visibility:1 });
@@ -70,7 +70,7 @@ const _pushInitDone = (async function initFCM(){
       S.pushEnabled = Notification.permission === 'granted';
       if(S.pushEnabled) await registerFcmWebToken();
       fcmMessaging.onMessage((payload)=>{
-        const title = payload.notification?.title || 'EARNOVA';
+        const title = payload.notification?.title || 'Cash Dollar';
         const body  = payload.notification?.body  || '';
         toast(`🔔 ${title}`, 's', 4000);
         if(Notification.permission==='granted') new Notification(title, { body, icon:'/icon.png' });
@@ -163,8 +163,8 @@ async function enablePush(){
       } else {
         // আগে Deny করা থাকলে Android আর পপআপ দেখায় না — ফোনের সেটিং থেকে চালু করতে হবে
         toast(S.lang==='bn'
-          ? 'ফোনের Settings → Apps → EARNOVA → Notifications থেকে চালু করুন'
-          : 'Turn on from phone Settings → Apps → EARNOVA → Notifications','w',6000);
+          ? 'ফোনের Settings → Apps → Cash Dollar → Notifications থেকে চালু করুন'
+          : 'Turn on from phone Settings → Apps → Cash Dollar → Notifications','w',6000);
       }
     } else if('Notification' in window){
       const perm = await Notification.requestPermission();
