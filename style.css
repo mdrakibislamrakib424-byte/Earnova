@@ -1513,8 +1513,8 @@ body.dark .ez-sk .ps,body.dark .ez-sk .pt,body.dark .ez-sk .mu,body.dark .ez-sk.
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── ① নেভ বার (update26: আইকন ছোট, চালু ট্যাব বড় হয় না — শুধু রং) ── */
-:root{--bn-bg:rgba(255,255,255,.97);--bn-sh:rgba(37,99,235,.20);--bn-on:rgba(37,99,235,.12)}
-body.dark{--bn-bg:rgba(18,26,44,.97);--bn-sh:rgba(0,0,0,.55);--bn-on:rgba(96,165,250,.18)}
+:root{--bn-bg:rgba(255,255,255,.97);--bn-sh:rgba(37,99,235,.20);--bn-on:rgba(37,99,235,.24)}
+body.dark{--bn-bg:rgba(18,26,44,.97);--bn-sh:rgba(0,0,0,.55);--bn-on:rgba(203,213,225,.24)}
 html body .bnav{
   left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
   max-width:460px;margin:0 auto;
@@ -1578,3 +1578,23 @@ body.dark .ez-wsum b{color:#e2e8f0}
 .ez-amt-in{color:#059669;font-weight:800}
 .ez-amt-out{color:#dc2626;font-weight:800}
 .ez-amt-rev{color:#94a3b8;font-weight:700;text-decoration:line-through}
+
+
+/* ═══ UPDATE 27 ═══ */
+/* নেভ কার্ড ~৪px ছোট (আইকন/লেবেল একই), আইকন হালকা ভাসে */
+html body .bnav{padding:4px 6px 3px}
+html body .bni .ic{animation:ezNavFloat 3s ease-in-out infinite;will-change:transform}
+html body .bni:nth-child(2) .ic{animation-delay:-.6s}
+html body .bni:nth-child(3) .ic{animation-delay:-1.2s}
+html body .bni:nth-child(4) .ic{animation-delay:-1.8s}
+html body .bni:nth-child(5) .ic{animation-delay:-2.4s}
+@keyframes ezNavFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){html body .bni .ic{animation:none}}
+/* চালু ট্যাব: গাঢ় নীল (লাইট) / সিলভার (ডার্ক) */
+html body .bni.on .lb{color:#1d4ed8}
+html body.dark .bni.on .lb{color:#e2e8f0}
+html body.dark .bnav{border-color:rgba(203,213,225,.28)}
+/* কুইক অ্যাকশন কার্ড ~৪px কম উচ্চতা (আইকন একই) */
+.qa-item{padding-top:8px;padding-bottom:8px}
+.card .qa-grid{margin-top:6px}
+.ez-bonus .ez-bc{color:#86efac;font-weight:700}
