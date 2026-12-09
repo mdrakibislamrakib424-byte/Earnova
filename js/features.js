@@ -1356,7 +1356,7 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
   const cnt=()=>{ try{ return parseInt(localStorage.getItem(key())||'0',10)||0; }catch(e){ return 0; } };
   window.ezBonusCard=function(){
     return `<button class="hx-qzhome ez-bonus" data-ezbonus="1">
-      <span class="hx-qzhi"><img class="hx-qzimg" src="icons/home-bonus.png" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b class="hx-qzemo">🎁</b></span>
+      <span class="hx-qzhi"><img class="hx-qzimg" src="icons/qa-bonus.png" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b class="hx-qzemo">🎁</b></span>
       <span class="hx-qzht"><b>${ezTx('bT')}</b><small>${ezTx('bS')}</small></span>
       <span class="hx-qzhg">›</span>
     </button>`;
