@@ -612,8 +612,8 @@ function buildBottomNav(){
   // emoji/SVG আইকনে fallback হয়ে যায় — তাই কোনো অবস্থাতেই nav bar ভাঙবে না বা খালি দেখাবে না।
   const pages=[
     {p:'home',   ic:NAV_ICONS.home,   lb:T('db'),        img:'icons/nav-home.png'},
-    {p:'spin',   ic:NAV_ICONS.spin,   lb:T('navSpin'),   img:'icons/nav-spin.png'},
-    {p:'wallet', ic:NAV_ICONS.wallet, lb:T('wl'),        img:'icons/nav-wallet.png'},
+    {p:'offerwall', ic:NAV_ICONS.globe, lb:T('qaWallLabel'), img:'icons/nav-wall.png'},
+    {p:'quiz',   ic:NAV_ICONS.quiz,   lb:(typeof ezTx==='function'?ezTx('navQuiz'):'Quiz'), img:'icons/nav-quiz.png'},
     {p:'social', ic:NAV_ICONS.social, lb:T('navSocial'), img:'icons/nav-social.png'},
     {p:'profile',ic:NAV_ICONS.user,   lb:T('pr'),        img:'icons/nav-profile.png'},
   ];
@@ -814,8 +814,8 @@ function buildQuickActions(){
   // fallback হয়ে যায়, তাই Quick Actions কখনো ভাঙবে না বা আইকনবিহীন দেখাবে না।
   const items=[
     {page:'offers', icon:'💼', label:T('qaOffersLabel'),     img:'icons/qa-tasks.png'},
-    {id:'qaDailyBonus', icon:'🎁', label:T('qaDailyBonusLabel'), img:'icons/qa-bonus.png'},
-    {page:'offerwall', icon:'🌐', label:T('qaWallLabel'),    img:'icons/qa-wall.png'},
+    {page:'spin',   icon:'🎡', label:T('navSpin'),         img:'icons/qa-spin.png'},
+    {page:'wallet', icon:'👛', label:T('wl'),              img:'icons/qa-wallet.png'},
     {page:'referral', icon:'👥', label:T('qaReferLabel'),    img:'icons/qa-refer.png'},
   ];
   return `<div class="card mb12">
