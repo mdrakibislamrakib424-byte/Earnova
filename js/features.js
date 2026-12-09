@@ -898,7 +898,7 @@ function buildBoostCard(){
 // ── Home: Daily Quiz কার্ডের নিচে Boost কার্ড ──
 (function(){
   const _quizCard = buildQuizHomeCard;
-  window.buildQuizHomeCard = function(){ return _quizCard() + buildBoostCard(); };
+  window.buildQuizHomeCard = function(){ return (typeof ezBonusCard==='function'?ezBonusCard():_quizCard()) + buildBoostCard(); };
 })();
 
 // ── Wall ট্যাব ও Offers ট্যাব: হেডারের ঠিক নিচে কার্ড ──
@@ -1330,4 +1330,51 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
       return r;
     };
   }
+})();
+
+
+/* ═══ UPDATE 27: Daily Bonus কার্ড (Rewarded Ad) + নেভ Quiz লেবেল ═══ */
+(function(){
+  if(window.__ezU27) return; window.__ezU27=true;
+  const D={
+    en:{navQuiz:'Quiz',bT:'Daily Bonus',bS:'Watch a short ad to support us',bC:'Today: {n} ad(s) counted',ok:'✅ Thank you for watching!',fail:'Ad not available right now. Try again.'},
+    bn:{navQuiz:'কুইজ',bT:'ডেইলি বোনাস',bS:'ছোট একটা অ্যাড দেখে আমাদের সাপোর্ট করুন',bC:'আজ: {n}টি অ্যাড কাউন্ট হয়েছে',ok:'✅ অ্যাড দেখার জন্য ধন্যবাদ!',fail:'এখন অ্যাড পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।'},
+    ur:{navQuiz:'کوئز',bT:'ڈیلی بونس',bS:'اشتہار دیکھیں اور آج کا بونس شمار کروائیں',bC:'آج: {n} اشتہار شمار ہوئے',ok:'✅ اشتہار شمار ہو گیا! شکریہ۔',fail:'اشتہار ابھی دستیاب نہیں۔ دوبارہ کوشش کریں۔'},
+    hi:{navQuiz:'क्विज़',bT:'डेली बोनस',bS:'विज्ञापन देखें और आज का बोनस गिनवाएँ',bC:'आज: {n} विज्ञापन गिने गए',ok:'✅ विज्ञापन गिना गया! धन्यवाद।',fail:'अभी विज्ञापन उपलब्ध नहीं। फिर कोशिश करें।'},
+    ar:{navQuiz:'اختبار',bT:'المكافأة اليومية',bS:'شاهد إعلانًا لاحتساب مكافأة اليوم',bC:'اليوم: تم احتساب {n} إعلان',ok:'✅ تم احتساب الإعلان! شكرًا.',fail:'الإعلان غير متاح الآن. حاول مجددًا.'},
+    fr:{navQuiz:'Quiz',bT:'Bonus quotidien',bS:'Regardez une pub pour compter le bonus du jour',bC:'Aujourd\'hui : {n} pub(s) comptée(s)',ok:'✅ Pub comptée ! Merci.',fail:'Pub indisponible pour le moment. Réessayez.'},
+    es:{navQuiz:'Quiz',bT:'Bono diario',bS:'Mira un anuncio para contar el bono de hoy',bC:'Hoy: {n} anuncio(s) contado(s)',ok:'✅ ¡Anuncio contado! Gracias.',fail:'Anuncio no disponible ahora. Inténtalo de nuevo.'},
+    id:{navQuiz:'Kuis',bT:'Bonus Harian',bS:'Tonton iklan untuk menghitung bonus hari ini',bC:'Hari ini: {n} iklan dihitung',ok:'✅ Iklan dihitung! Terima kasih.',fail:'Iklan belum tersedia. Coba lagi.'},
+    tr:{navQuiz:'Test',bT:'Günlük Bonus',bS:'Bugünün bonusu için reklam izleyin',bC:'Bugün: {n} reklam sayıldı',ok:'✅ Reklam sayıldı! Teşekkürler.',fail:'Reklam şu an yok. Tekrar deneyin.'},
+    pt:{navQuiz:'Quiz',bT:'Bônus diário',bS:'Veja um anúncio para contar o bônus de hoje',bC:'Hoje: {n} anúncio(s) contado(s)',ok:'✅ Anúncio contado! Obrigado.',fail:'Anúncio indisponível agora. Tente de novo.'}
+  };
+  window.ezTx=function(k){
+    let l='en'; try{ if(typeof S!=='undefined'&&S.lang) l=S.lang; }catch(e){}
+    return (D[l]&&D[l][k])||D.en[k]||k;
+  };
+  const key=()=>{ let u='x'; try{ u=(S.user&&S.user.uid)||'x'; }catch(e){} return 'ezDB_'+u+'_'+new Date().toISOString().slice(0,10); };
+  const cnt=()=>{ try{ return parseInt(localStorage.getItem(key())||'0',10)||0; }catch(e){ return 0; } };
+  window.ezBonusCard=function(){
+    return `<button class="hx-qzhome ez-bonus" data-ezbonus="1">
+      <span class="hx-qzhi"><img class="hx-qzimg" src="icons/home-bonus.png" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b class="hx-qzemo">🎁</b></span>
+      <span class="hx-qzht"><b>${ezTx('bT')}</b><small>${ezTx('bS')}</small></span>
+      <span class="hx-qzhg">›</span>
+    </button>`;
+  };
+  document.addEventListener('click',function(ev){
+    const b=ev.target.closest&&ev.target.closest('[data-ezbonus]'); if(!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if(b.dataset.busy) return; b.dataset.busy='1';
+    try{ S.adActive=true; }catch(e){}
+    showRewardedAd(function(){
+      try{ S.adActive=false; }catch(e){}
+      try{ trackEvent('daily_bonus_ad',{}); }catch(e){}
+      toast(ezTx('ok'),'s',3200);
+      delete b.dataset.busy;
+    },function(){
+      try{ S.adActive=false; }catch(e){}
+      delete b.dataset.busy;
+      toast(ezTx('fail'),'w');
+    });
+  },true);
 })();
