@@ -1607,3 +1607,9 @@ html body.dark .bnav{border-color:rgba(203,213,225,.30)}
 .card .qa-grid{margin-top:6px}
 .qa-ic:not(.hasimg){width:60px;height:60px;font-size:30px}
 .ez-bonus .hx-qzhi.hasimg{width:58px;height:58px}
+
+/* ═══ UPDATE 28: লোডিং পেজ — পুরো স্ক্রিন ছবি; শুধু বার + মেসেজ নিচে ═══ */
+html body #ldr{flex-direction:column;justify-content:flex-end;padding-bottom:calc(14px + env(safe-area-inset-bottom));background-position:center top}
+#ldr .ldr-logo,#ldr .ldr-brand,#ldr .ldr-tag{display:none}
+#ldr .ldr-bar-wrap{width:200px;margin-bottom:8px}
+#ldr .sl-t{margin-bottom:2px;font-size:12px}
