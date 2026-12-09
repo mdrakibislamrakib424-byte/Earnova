@@ -1580,21 +1580,27 @@ body.dark .ez-wsum b{color:#e2e8f0}
 .ez-amt-rev{color:#94a3b8;font-weight:700;text-decoration:line-through}
 
 
-/* ═══ UPDATE 27 ═══ */
-/* নেভ কার্ড ~৪px ছোট (আইকন/লেবেল একই), আইকন হালকা ভাসে */
-html body .bnav{padding:4px 6px 3px}
-html body .bni .ic{animation:ezNavFloat 3s ease-in-out infinite;will-change:transform}
-html body .bni:nth-child(2) .ic{animation-delay:-.6s}
-html body .bni:nth-child(3) .ic{animation-delay:-1.2s}
-html body .bni:nth-child(4) .ic{animation-delay:-1.8s}
-html body .bni:nth-child(5) .ic{animation-delay:-2.4s}
-@keyframes ezNavFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){html body .bni .ic{animation:none}}
-/* চালু ট্যাব: গাঢ় নীল (লাইট) / সিলভার (ডার্ক) */
+/* ═══ UPDATE 27 (v2) ═══ */
+/* নেভ কার্ড ~৬px ছোট; আইকন কার্ডের ওপরে ভেসে থাকে ও আলতো দোলে */
+html body .bnav{padding:4px 6px 3px;overflow:visible}
+html body .bni{padding:5px 0 3px;gap:1px}
+html body .bni .ic{transform:translateY(-8px);animation:ezNavFloat 2.8s ease-in-out infinite;will-change:transform}
+html body .bni .bni-img{filter:drop-shadow(0 7px 5px rgba(15,23,42,.38))}
+html body .bni:nth-child(2) .ic{animation-delay:-.55s}
+html body .bni:nth-child(3) .ic{animation-delay:-1.1s}
+html body .bni:nth-child(4) .ic{animation-delay:-1.65s}
+html body .bni:nth-child(5) .ic{animation-delay:-2.2s}
+html body .bni .lb{margin-top:0}
+@keyframes ezNavFloat{0%,100%{transform:translateY(-8px)}50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){html body .bni .ic{animation:none;transform:translateY(-8px)}}
+/* চালু ট্যাব: লাইটে গাঢ় নীল, ডার্কে সিলভার */
+html body .bni.on{background:linear-gradient(180deg,rgba(37,99,235,.26),rgba(37,99,235,.38))}
 html body .bni.on .lb{color:#1d4ed8}
-html body.dark .bni.on .lb{color:#e2e8f0}
-html body.dark .bnav{border-color:rgba(203,213,225,.28)}
-/* কুইক অ্যাকশন কার্ড ~৪px কম উচ্চতা (আইকন একই) */
-.qa-item{padding-top:8px;padding-bottom:8px}
+html body.dark .bni.on{background:linear-gradient(180deg,#e5e9ef,#a9b3c1);box-shadow:0 2px 10px rgba(203,213,225,.30)}
+html body.dark .bni.on .lb{color:#0f172a}
+html body.dark .bnav{border-color:rgba(203,213,225,.30)}
+/* কুইক অ্যাকশন ~৬px ছোট, আইকন একই; ছবি না থাকলেও বক্স সমান সাইজ */
+.qa-item{padding-top:7px;padding-bottom:7px}
 .card .qa-grid{margin-top:6px}
-.ez-bonus .ez-bc{color:#86efac;font-weight:700}
+.qa-ic:not(.hasimg){width:60px;height:60px;font-size:30px}
+.ez-bonus .hx-qzhi.hasimg{width:58px;height:58px}
