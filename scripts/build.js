@@ -128,15 +128,19 @@ async function main(){
   const iconsSrc = path.join(ROOT, 'icons');
   const iconsDest = path.join(WWW, 'icons');
   if (fs.existsSync(iconsSrc)) {
-    if (!fs.existsSync(iconsDest)) fs.mkdirSync(iconsDest, { recursive: true });
-    for (const f of fs.readdirSync(iconsSrc)) {
-      const srcPath = path.join(iconsSrc, f);
-      if (fs.statSync(srcPath).isFile()) {
-        fs.copyFileSync(srcPath, path.join(iconsDest, f));
-        console.log(`   icons/${f}  www/icons/${f}`);
+    // 🆕 সাবফোল্ডার সহ (যেমন icons/skins/loading-bg.webp) পুরোটা রিকার্সিভ কপি —
+    // আগে শুধু icons/ এর সরাসরি ফাইল কপি হতো, icons/skins/ APK-তে যেত না
+    const copyDir = (from, to, rel) => {
+      fs.mkdirSync(to, { recursive: true });
+      for (const f of fs.readdirSync(from)) {
+        const sp = path.join(from, f);
+        if (fs.statSync(sp).isDirectory()) { copyDir(sp, path.join(to, f), rel + f + '/'); continue; }
+        fs.copyFileSync(sp, path.join(to, f));
+        console.log(`   icons/${rel}${f}  www/icons/${rel}${f}`);
         built++;
       }
-    }
+    };
+    copyDir(iconsSrc, iconsDest, '');
   } else {
     console.log('  ℹ️ icons/ ফোল্ডার পাওয়া যায়নি — কাস্টম nav/quick-action আইকন থাকলে সেগুলো এখনো emoji fallback দেখাবে।');
   }
@@ -188,4 +192,3 @@ async function main(){
 }
 
 main();
-
