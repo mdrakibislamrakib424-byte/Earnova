@@ -299,7 +299,7 @@ function axShell(title, inner, footer){
     <div class="ax-bar"><div class="ax-bar-t">${title}</div></div>
     <div class="ax-body">
       <img class="ax-logo" src="icon.png" alt="" onerror="this.style.display='none'">
-      <div class="ax-brand">${ezBrand()}</div>
+      <div class="ax-brand">${ezBrand(false,true)}</div>
       <div class="ax-tag">${T('appTag')}</div>
       <div class="ax-card">${inner}</div>
       ${footer||''}
@@ -1427,10 +1427,13 @@ async function loadWithdrawHistory(){
   }
 }
 
-// 🆕 অ্যাপের নাম — ব্যানারের মতো: CASH (সিলভার) + DOLLAR (সোনালি)
-function ezBrand(up){
+// 🆕 অ্যাপের নাম — আপনার বানানো লোগো ছবি (icons/brand-name.png / brand-logo.png);
+//    ছবি না আসলে নিজে থেকে আগের CASH(সিলভার)+DOLLAR(সোনালি) লেখায় ফিরে যায়
+function ezBrand(up, full){
   let n=String(T('appName')||'Cash Dollar').trim(); if(up) n=n.toUpperCase();
   const i=n.indexOf(' ');
   const a=i<0?n:n.slice(0,i), b=i<0?'':n.slice(i+1);
-  return '<span class="ez-b1">'+escapeHtml(a)+'</span>'+(b?' <span class="ez-b2">'+escapeHtml(b)+'</span>':'');
+  const txt='<span class="ez-bt"><span class="ez-b1">'+escapeHtml(a)+'</span>'+(b?' <span class="ez-b2">'+escapeHtml(b)+'</span>':'')+'</span>';
+  const src= full ? 'icons/brand-logo.png' : 'icons/brand-name.png';
+  return '<span class="ez-bw">'+txt+'<img class="ez-bimg'+(full?' ez-bfull':'')+'" src="'+src+'" alt="'+escapeHtml(String(T('appName')||'Cash Dollar'))+'" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span>';
 }
