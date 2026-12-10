@@ -10,20 +10,25 @@
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
-    "backgroundColor": "#0f172a",
+    "backgroundColor": "#050b1a",
     "loggingBehavior": "none"
   },
   "plugins": {
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     },
     "SplashScreen": {
-      "launchShowDuration": 2000,
-      "backgroundColor": "#0f172a",
+      "launchShowDuration": 0,
+      "backgroundColor": "#050b1a",
       "androidSplashResourceName": "splash",
       "showSpinner": false,
       "splashFullScreen": true,
-      "splashImmersive": true
+      "splashImmersive": true,
+      "launchAutoHide": true
     },
     "AdMob": {
       "appId": "ca-app-pub-1093580583332518~8050365428"
