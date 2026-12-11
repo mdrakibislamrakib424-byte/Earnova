@@ -1095,7 +1095,7 @@ function ezSkApply(){
   const bd = document.body;
   const setPg = u => { if(u){ bd.style.setProperty('--ez-pg','url("'+u+'")'); bd.classList.add('ez-pgbg'); }
                        else { bd.classList.remove('ez-pgbg'); bd.style.removeProperty('--ez-pg'); } };
-  ezSkResolve('page-' + pg, u1 => { if(u1) setPg(u1); else ezSkResolve('page-all', setPg); });
+  ezSkResolve('page-' + (pg==='welcome' && document.querySelector('.ezw-lang') ? 'lang' : pg), u1 => { if(u1) setPg(u1); else ezSkResolve('page-all', setPg); });
   // 2) কার্ড
   EZ_SK_RULES.forEach(r => {
     const key = r[0], page = r[1], sel = r[2], flt = r[3];
@@ -1417,4 +1417,52 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
       }catch(e){}
     };
   }
+})();
+
+
+/* ═══ UPDATE 30: স্বাগত + ভাষা স্ক্রিন — ছবি থাকলে ছবির গড় রং থেকে বক্স/লেখার রং নিজে হিসাব ═══ */
+(function(){
+  if(window.__ezU30) return; window.__ezU30=true;
+  const cache={};
+  function calc(url, cb){
+    if(cache[url]){ cb(cache[url]); return; }
+    const im=new Image();
+    im.onload=function(){
+      try{
+        const c=document.createElement('canvas'); c.width=c.height=16;
+        const x=c.getContext('2d'); x.drawImage(im,0,0,16,16);
+        const d=x.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
+        for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+        r/=n; g/=n; b/=n;
+        const L=(0.2126*r+0.7152*g+0.0722*b)/255;
+        const mix=(v,w)=>Math.round(v*(1-w)+255*w);
+        const v={ zt:mix(r,.62)+','+mix(g,.62)+','+mix(b,.62),
+                  zb:Math.round(r*.6)+','+Math.round(g*.6)+','+Math.round(b*.6),
+                  zfg:L<0.55?'#ffffff':'#0b1b12',
+                  zsh:L<0.55?'rgba(0,0,0,.7)':'rgba(255,255,255,.75)',
+                  zacc:L<0.55?'#4ade80':'#0b6b34' };
+        cache[url]=v; cb(v);
+      }catch(e){}
+    };
+    im.src=url;
+  }
+  function apply(){
+    const w=document.querySelector('.ezw'); if(!w) return;
+    const bd=document.body;
+    if(!bd.classList.contains('ez-pgbg')){
+      ['--zt','--zb','--zfg','--zsh','--zacc'].forEach(k=>w.style.removeProperty(k)); delete w.dataset.ztu; return;
+    }
+    const m=(bd.style.getPropertyValue('--ez-pg')||'').match(/url\(["']?([^"')]+)["']?\)/);
+    if(!m) return;
+    const url=m[1]; if(w.dataset.ztu===url) return;
+    w.dataset.ztu=url;
+    calc(url,v=>{ w.style.setProperty('--zt',v.zt); w.style.setProperty('--zb',v.zb); w.style.setProperty('--zfg',v.zfg); w.style.setProperty('--zsh',v.zsh); w.style.setProperty('--zacc',v.zacc); });
+  }
+  function boot(){
+    const app=document.getElementById('app'); if(!app){ setTimeout(boot,200); return; }
+    new MutationObserver(apply).observe(app,{childList:true,subtree:true});
+    new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class','style']});
+    apply();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

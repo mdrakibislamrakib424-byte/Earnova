@@ -100,23 +100,22 @@ function hasSelectedLang(){
 
 function buildLangSelect(){
   const langs = Object.entries(LANGS).map(([code,cfg])=>`
-    <button onclick="selectLangFirst('${code}')"
+    <button class="ezw-lb" onclick="selectLangFirst('${code}')"
       style="display:flex;align-items:center;gap:14px;width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;cursor:pointer;transition:background .18s;text-align:left;margin-bottom:10px"
-      onmouseover="this.style.background='rgba(255,255,255,.14)'"
-      onmouseout="this.style.background='rgba(255,255,255,.07)'">
-      <span style="font-size:28px;flex-shrink:0">${cfg.f||'🌐'}</span>
+      >
+      <span class="ezw-flag" style="font-size:28px;flex-shrink:0">${cfg.f||'🌐'}</span>
       <div>
-        <div style="font-weight:700;font-size:15px;color:#fff">${cfg.n||code}</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:2px">${cfg.t?.langName||cfg.n||''}</div>
+        <div class="ezw-t1" style="font-weight:700;font-size:15px;color:#fff">${cfg.n||code}</div>
+        <div class="ezw-t2" style="font-size:12px;color:rgba(255,255,255,.5);margin-top:2px">${cfg.t?.langName||cfg.n||''}</div>
       </div>
-      <span style="margin-left:auto;font-size:18px;color:rgba(255,255,255,.4)">›</span>
+      <span class="ezw-ar" style="margin-left:auto;font-size:18px;color:rgba(255,255,255,.4)">›</span>
     </button>`).join('');
 
-  return `<div style="min-height:100vh;background:linear-gradient(145deg,#0f172a,#1e3a5f);padding:40px 20px 30px;display:flex;flex-direction:column">
+  return `<div class="ezw ezw-lang" style="min-height:100vh;background:linear-gradient(145deg,#0f172a,#1e3a5f);padding:40px 20px 30px;display:flex;flex-direction:column">
     <div style="text-align:center;margin-bottom:30px">
-      <div style="font-size:42px;margin-bottom:12px">🌐</div>
-      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">Choose Your Language</div>
-      <div style="font-size:13px;color:rgba(255,255,255,.5)">আপনার ভাষা বেছে নিন • Select your language</div>
+      <div class="ezw-ico" style="font-size:42px;margin-bottom:12px">🌐</div>
+      <div class="ezw-h" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">Choose Your Language</div>
+      <div class="ezw-s" style="font-size:13px;color:rgba(255,255,255,.5)">আপনার ভাষা বেছে নিন • Select your language</div>
     </div>
     <div style="flex:1">${langs}</div>
   </div>`;
@@ -131,39 +130,39 @@ function selectLangFirst(code){
 
 function buildWelcome(){
   return `
-  <div style="min-height:100vh;background:linear-gradient(160deg,#0f172a 0%,#1e3a5f 50%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;padding:0 0 40px">
+  <div class="ezw ezw-wel" style="min-height:100vh;background:linear-gradient(160deg,#0f172a 0%,#1e3a5f 50%,#064e3b 100%);display:flex;flex-direction:column;align-items:center;padding:0 0 40px">
 
     <!-- Header -->
     <div style="width:100%;padding:18px 20px;display:flex;align-items:center;justify-content:space-between">
-      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff">◆ Cash Dollar</div>
-      <button onclick="S.page='login';renderAuth()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 16px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">${T('loginBtn')}</button>
+      <div class="ezw-brand" style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff">${ezBrand()}</div>
+      <button class="ezw-lgbtn" onclick="S.page='login';renderAuth()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 16px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">${T('loginBtn')}</button>
     </div>
 
     <!-- Hero -->
     <div style="text-align:center;padding:20px 24px 0;max-width:480px;width:100%">
-      <div id="wlOnline" style="display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;color:#4ade80;margin-bottom:16px;letter-spacing:.04em">🟢 Loading…</div>
-      <h1 style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:12px">${T('heroTitle1')}<br><span style="background:linear-gradient(90deg,#2563eb,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${T('heroTitle2')}</span></h1>
-      <p style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:24px">${T('heroSub')}</p>
+      <div id="wlOnline" class="ezw-pill" style="display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;color:#4ade80;margin-bottom:16px;letter-spacing:.04em">🟢 Loading…</div>
+      <h1 class="ezw-h1" style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:12px">${T('heroTitle1')}<br><span style="background:linear-gradient(90deg,#2563eb,#22c55e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${T('heroTitle2')}</span></h1>
+      <p class="ezw-p" style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:24px">${T('heroSub')}</p>
 
       <!-- Stats — Real Supabase data -->
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px">
-        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
+        <div class="ezw-card" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
           <div id="wlUserCount" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#22c55e">…</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statMembers')}</div>
+          <div class="ezw-t2" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statMembers')}</div>
         </div>
-        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
+        <div class="ezw-card" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
           <div id="wlEarned" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#2563eb">…</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statPaid')}</div>
+          <div class="ezw-t2" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statPaid')}</div>
         </div>
-        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
+        <div class="ezw-card" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center">
           <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#f59e0b">150+</div>
-          <div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statCountries')}</div>
+          <div class="ezw-t2" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:3px">${T('statCountries')}</div>
         </div>
       </div>
 
       <!-- YouTube Tutorial -->
-      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;margin-bottom:22px;text-align:left">
-        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">${T('tutorialTitle')}</div>
+      <div class="ezw-card" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px;margin-bottom:22px;text-align:left">
+        <div class="ezw-cap" style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">${T('tutorialTitle')}</div>
         <div style="position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000">
           <iframe
             style="position:absolute;top:0;left:0;width:100%;height:100%;border:none"
@@ -173,16 +172,16 @@ function buildWelcome(){
             allowfullscreen>
           </iframe>
         </div>
-        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:8px;text-align:center">${T('tutorialNote')}</div>
+        <div class="ezw-t2" style="font-size:11px;color:rgba(255,255,255,.4);margin-top:8px;text-align:center">${T('tutorialNote')}</div>
       </div>
 
       <!-- How it works -->
       <div style="text-align:left;margin-bottom:22px">
-        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">${T('howWorksTitle')}</div>
-        ${[['1️⃣',T('step1Title'),T('step1Desc')],['2️⃣',T('step2Title'),T('step2Desc')],['3️⃣',T('step3Title'),T('step3Desc')],['4️⃣',T('step4Title'),T('step4Desc')]].map(([n,t,d])=>`
+        <div class="ezw-cap" style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">${T('howWorksTitle')}</div>
+        ${[['1️⃣',T('step1Title'),T('step1Desc')],['2️⃣',T('step2Title'),T('step2Desc')],['3️⃣',T('step3Title'),T('step3Desc')],['4️⃣',T('step4Title'),T('step4Desc')]].map(([n,t,d],i)=>`
         <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
-          <div style="font-size:22px;flex-shrink:0">${n}</div>
-          <div><div style="font-size:13px;font-weight:700;color:#fff">${t}</div><div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:2px">${d}</div></div>
+          <div class="ezw-num" style="font-size:22px;flex-shrink:0">${i+1}</div>
+          <div><div class="ezw-t1w" style="font-size:13px;font-weight:700;color:#fff">${t}</div><div class="ezw-t2w" style="font-size:12px;color:rgba(255,255,255,.5);margin-top:2px">${d}</div></div>
         </div>`).join('')}
       </div>
 
@@ -191,9 +190,9 @@ function buildWelcome(){
       <!-- TRUSTPILOT_WIDGET_START -->
       <!-- TRUSTPILOT_WIDGET_END -->
 
-      <button onclick="S.page='register';renderAuth()" style="width:100%;background:linear-gradient(135deg,#2563eb,#059669);border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;font-family:'Syne',sans-serif;box-shadow:0 6px 24px rgba(37,99,235,.4);margin-bottom:10px">${T('startEarningBtn')}</button>
-      <button onclick="S.page='login';renderAuth()" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:13px;font-size:14px;font-weight:600;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif">${T('alreadyLoginBtn')}</button>
-      <div style="font-size:10px;color:rgba(255,255,255,.3);margin-top:16px;line-height:1.6">${T('legalAgree')} <a href="terms.html" onclick="openLink('terms.html');return false;" style="color:#2563eb">${T('termsWord')}</a> ${T('andWord')} <a href="privacy.html" onclick="openLink('privacy.html');return false;" style="color:#2563eb">${T('privacyWord')}</a></div>
+      <button class="ezw-b1" onclick="S.page='register';renderAuth()" style="width:100%;background:linear-gradient(135deg,#2563eb,#059669);border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;font-family:'Syne',sans-serif;box-shadow:0 6px 24px rgba(37,99,235,.4);margin-bottom:10px">${T('startEarningBtn')}</button>
+      <button class="ezw-b2" onclick="S.page='login';renderAuth()" style="width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:13px;font-size:14px;font-weight:600;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif">${T('alreadyLoginBtn')}</button>
+      <div class="ezw-legal" style="font-size:10px;color:rgba(255,255,255,.3);margin-top:16px;line-height:1.6">${T('legalAgree')} <a href="terms.html" onclick="openLink('terms.html');return false;" style="color:#2563eb">${T('termsWord')}</a> ${T('andWord')} <a href="privacy.html" onclick="openLink('privacy.html');return false;" style="color:#2563eb">${T('privacyWord')}</a></div>
     </div>
   </div>`;
 }

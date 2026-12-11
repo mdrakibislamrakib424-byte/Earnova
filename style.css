@@ -1641,3 +1641,53 @@ html body .sdb-hd .ez-bimg{height:30px;width:auto;display:block}
 html body .sdb-hd .ez-bw.has{display:inline-block;vertical-align:middle}
 /* লগইন পেজে পুরনো "Earnova" লেখা আইকন লুকানো (নতুন লোগো ছবিতে ক্রাউন+নাম আছে) — আবার দেখাতে এই লাইন মুছুন */
 html body .ax-logo{display:none}
+
+/* ═══════════ UPDATE 30 ═══════════ */
+/* ── ১) লগইন / রেজিস্টার / পাসওয়ার্ড-ভোলা: কার্ডের বাইরের লেখা ছবির ওপরে পরিষ্কার সবুজ ── */
+html body .ax-tag{color:#4ade80 !important;font-size:14px !important;font-weight:700 !important;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7);
+  display:table;margin:2px auto 12px !important;padding:3px 12px;border-radius:999px;background:rgba(2,6,23,.38)}
+html body .ax-foot{color:#4ade80 !important;font-size:15px !important;font-weight:800 !important;text-shadow:0 1px 3px rgba(0,0,0,.95);
+  background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border-radius:16px;padding:12px 14px !important;margin:14px 6px 0 !important;line-height:1.7}
+html body .ax-foot .ax-link{color:#86efac !important;font-size:15px !important;font-weight:900 !important;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+html body .ax-foot .ax-legal{color:#4ade80 !important;font-size:13px !important;font-weight:700 !important;margin-top:8px !important}
+html body .ax-foot .ax-legal a{color:#86efac !important;font-weight:900 !important;text-decoration:underline;text-underline-offset:3px}
+
+/* ── ২) স্বাগত + ভাষা স্ক্রিন ──
+   ছবি নেই  → কালো ব্যাকগ্রাউন্ড + সাদা বক্স
+   ছবি আছে → ছবি পুরো স্ক্রিনে; বক্স/লেখা ছবির রং থেকে নিজে হিসাব হয় (features.js) */
+html body .ezw{background:#000 !important}
+html body .ezw .ezw-card,html body .ezw .ezw-lb{background:#fff !important;border:0 !important;box-shadow:none !important}
+html body .ezw .ezw-lb{transition:transform .12s}
+html body .ezw .ezw-lb:active{transform:scale(.985)}
+html body .ezw .ezw-lb .ezw-t1{color:#0f172a !important}
+html body .ezw .ezw-lb .ezw-t2,html body .ezw .ezw-card .ezw-t2{color:#475569 !important}
+html body .ezw .ezw-lb .ezw-ar{color:#0f172a !important}
+html body .ezw .ezw-card .ezw-cap{color:#334155 !important}
+html body .ezw .ezw-cap{color:rgba(255,255,255,.9) !important}
+html body .ezw .ezw-h,html body .ezw .ezw-h1,html body .ezw .ezw-t1w{color:#fff !important}
+html body .ezw .ezw-s,html body .ezw .ezw-p,html body .ezw .ezw-t2w{color:rgba(255,255,255,.78) !important}
+html body .ezw .ezw-legal{color:rgba(255,255,255,.6) !important}
+html body .ezw .ezw-legal a{color:#4ade80 !important}
+html body .ezw .ezw-num{width:30px;height:30px;border-radius:8px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px 'Syne',sans-serif}
+html body .ezw .ezw-lgbtn{background:#262626 !important;border:1px solid #444 !important;color:#fff !important}
+html body .ezw .ezw-b2{background:rgba(255,255,255,.1) !important;border-color:rgba(255,255,255,.28) !important;color:#fff !important}
+html body .ezw .ezw-brand .ez-bimg{height:34px;width:auto;display:block}
+html body .ezw .ezw-brand .ez-bw.has{display:block}
+/* ছবি থাকলে */
+body.ez-pgbg .ezw{background:transparent !important}
+body.ez-pgbg .ezw .ezw-card,body.ez-pgbg .ezw .ezw-lb{
+  background:rgba(var(--zt,220,252,231),.80) !important;border:1.5px solid rgba(var(--zb,34,139,80),.55) !important;
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);box-shadow:0 4px 14px rgba(0,0,0,.12) !important}
+body.ez-pgbg .ezw .ezw-lb .ezw-t1,body.ez-pgbg .ezw .ezw-lb .ezw-ar{color:#0b1b12 !important}
+body.ez-pgbg .ezw .ezw-lb .ezw-t2,body.ez-pgbg .ezw .ezw-card .ezw-t2{color:#33433a !important}
+body.ez-pgbg .ezw .ezw-card .ezw-cap{color:#1f3328 !important}
+body.ez-pgbg .ezw .ezw-h,body.ez-pgbg .ezw .ezw-s,body.ez-pgbg .ezw .ezw-p,body.ez-pgbg .ezw .ezw-cap,
+body.ez-pgbg .ezw .ezw-t1w,body.ez-pgbg .ezw .ezw-t2w,body.ez-pgbg .ezw .ezw-legal{color:var(--zfg,#fff) !important;text-shadow:0 1px 4px var(--zsh,rgba(0,0,0,.7))}
+body.ez-pgbg .ezw .ezw-card .ezw-cap{text-shadow:none}
+body.ez-pgbg .ezw .ezw-h1{color:var(--zfg,#fff) !important;text-shadow:0 2px 6px var(--zsh,rgba(0,0,0,.7))}
+body.ez-pgbg .ezw .ezw-legal a{color:#15803d !important}
+body.ez-pgbg .ezw .ezw-b2,body.ez-pgbg .ezw .ezw-lgbtn{background:rgba(var(--zt,220,252,231),.82) !important;border:1.5px solid rgba(var(--zb,34,139,80),.6) !important;color:#0b1b12 !important}
+/* স্বাগত শিরোনামের দ্বিতীয় লাইন সবুজ (সব মোডে স্পষ্ট) + ছবি মোডে লাইভ-পিল */
+html body .ezw .ezw-h1 span{background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;-webkit-text-fill-color:var(--zacc,#22c55e) !important;color:var(--zacc,#22c55e) !important}
+body.ez-pgbg .ezw .ezw-pill{background:rgba(var(--zt,220,252,231),.88) !important;border-color:rgba(var(--zb,34,139,80),.6) !important}
+body.ez-pgbg .ezw .ezw-pill,body.ez-pgbg .ezw .ezw-pill *{color:#064e2b !important;text-shadow:none !important}
