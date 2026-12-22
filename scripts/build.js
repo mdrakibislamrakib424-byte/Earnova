@@ -145,6 +145,24 @@ async function main(){
     console.log('  ℹ️ icons/ ফোল্ডার পাওয়া যায়নি — কাস্টম nav/quick-action আইকন থাকলে সেগুলো এখনো emoji fallback দেখাবে।');
   }
 
+  // ── games/ ফোল্ডার (গেমের HTML ফাইল) পুরোপুরি কপি — (update33) ──
+  const gamesSrc = path.join(ROOT, 'games');
+  if (fs.existsSync(gamesSrc)) {
+    const copyGames = (from, to, rel) => {
+      fs.mkdirSync(to, { recursive: true });
+      for (const f of fs.readdirSync(from)) {
+        const sp = path.join(from, f);
+        if (fs.statSync(sp).isDirectory()) { copyGames(sp, path.join(to, f), rel + f + '/'); continue; }
+        fs.copyFileSync(sp, path.join(to, f));
+        console.log(`   games/${rel}${f}  www/games/${rel}${f}`);
+        built++;
+      }
+    };
+    copyGames(gamesSrc, path.join(WWW, 'games'), '');
+  } else {
+    console.log('  ℹ️ games/ ফোল্ডার পাওয়া যায়নি — Games পেজের গেম চালু হবে না');
+  }
+
   // ── js/ ফোল্ডারের সব .js ফাইল minify করে কপি করা (terser থাকলে) ──
   let terser = null;
   try { terser = require('terser'); }
