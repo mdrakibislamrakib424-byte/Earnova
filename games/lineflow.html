@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LineFlow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#070b1f;--bg2:#1a0f3d;--text:#eaf0ff;--muted:#8d9bc4;--h:190;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(90% 60% at 20% 0%,#2a1a6e55,transparent),radial-gradient(80% 50% at 90% 100%,#0e5a7a55,transparent),linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden}
+header{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;padding:10px 16px 4px}
+.ib{width:42px;height:42px;padding:0;font-size:18px;border-radius:14px}
+.mid{text-align:center}
+.lvl{font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.lvl b{display:block;font-size:26px;color:#fff;letter-spacing:0;text-shadow:0 0 16px hsl(var(--h) 100% 60%)}
+.tier{display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;background:hsl(var(--h) 100% 60% / .18);color:hsl(var(--h) 100% 75%);border:1px solid hsl(var(--h) 100% 60% / .4);margin-top:2px;letter-spacing:1px}
+.bar{width:calc(100% - 40px);max-width:420px;height:6px;border-radius:6px;background:#ffffff14;margin:8px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,hsl(var(--h) 100% 60%),hsl(calc(var(--h) + 40) 100% 72%));transition:width .15s;box-shadow:0 0 10px hsl(var(--h) 100% 60%)}
+.stats{width:calc(100% - 40px);max-width:420px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:8px;min-height:20px}
+.stats .ms{display:flex;gap:5px;align-items:center}
+.stats .ms i{width:11px;height:11px;border-radius:50%;border:1.5px solid #ffffff40;display:block;transition:all .2s}
+.stats .ms i.on{background:#ff4d6d;border-color:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
+.stats b{color:#fff;font-weight:600}
+#wrap{position:relative;touch-action:none;padding:10px;border-radius:24px;background:#ffffff08;border:1px solid #ffffff14;box-shadow:0 20px 60px #0008}
+#wrap.shake{animation:sh .32s}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+#grid{display:grid;width:100%}
+.c{aspect-ratio:1;padding:3px}
+.c div{width:100%;height:100%;border-radius:24%;transition:background .15s,box-shadow .15s,transform .15s}
+.c.o div{background:#ffffff0d;border:1px solid #ffffff18}
+.c.f div{background:linear-gradient(145deg,hsl(var(--h) 100% 64%),hsl(calc(var(--h) + 25) 95% 48%));box-shadow:0 0 16px hsl(var(--h) 100% 55% / .6),inset 0 1px 0 #ffffff66;border-color:transparent}
+.c.hint div{animation:p .7s infinite alternate;border-color:#fff}
+@keyframes p{to{box-shadow:0 0 18px #fff;transform:scale(.86)}}
+.c.s div::after{content:"";display:block;width:34%;height:34%;border-radius:50%;background:#fff;margin:33%;box-shadow:0 0 10px #fff}
+svg{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
+polyline{fill:none;stroke:#fff;stroke-width:.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 .1px #fff)}
+.btns{display:flex;gap:10px;margin:16px 0 6px}
+button{font:inherit;color:var(--text);background:#ffffff12;border:1px solid #ffffff22;border-radius:14px;padding:12px 16px;cursor:pointer}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+.btns button{position:relative}
+.adb{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.5px;padding:1px 5px;border-radius:6px;background:#ffd166;color:#3a2a00;margin-inline-start:6px;vertical-align:middle}
+.msg{color:var(--muted);font-size:12px;text-align:center;padding:0 24px;margin-top:4px;line-height:1.45}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#050816dd;backdrop-filter:blur(8px);z-index:5}
+.ov.on{display:flex}
+.card{background:linear-gradient(160deg,#1d2250,#120d33);border:1px solid #ffffff25;border-radius:26px;padding:26px 28px;text-align:center;animation:pop .3s;max-width:92vw}
+.card h2{margin:0 0 6px;font-size:26px;color:hsl(var(--h) 100% 74%)}
+.card p{margin:0 0 18px;color:var(--muted);line-height:1.5;font-size:14px}
+.card .gain{color:#7dffb3;font-weight:700}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pri{background:hsl(var(--h) 100% 58%);color:#041022;font-weight:700;border:0}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#sel .card{width:min(92vw,420px);max-height:84vh;overflow:auto}
+.lg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 16px}
+.lg button{padding:12px 0;font-weight:600;border-radius:12px;position:relative}
+.lg button.d{background:hsl(150 80% 45% / .25);border-color:hsl(150 80% 55% / .5)}
+.lg button.cu{outline:2px solid #fff}
+.lg button.x{opacity:.35}
+.lg button.lk{background:#ff4d6d22;border-color:#ff4d6d66}
+.lg h4{grid-column:1/-1;margin:8px 0 0;text-align:start;font-size:12px;letter-spacing:2px;color:var(--muted)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:9;pointer-events:none;max-width:88vw;text-align:center}
+.err{color:#ff8fa3;font-size:12px;margin:-8px 0 12px;min-height:16px}
+.sp{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff30;border-top-color:#fff;animation:spn 1s linear infinite;margin:6px auto 12px}
+@keyframes spn{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+<button class="ib" id="menu">☰</button>
+<div class="mid"><div class="lvl"><span id="lvT">Level</span><b id="lv">1</b></div><span class="tier" id="tr">EASY</span></div>
+<button class="ib" id="snd">🔊</button>
+</header>
+<div class="bar"><i id="pg"></i></div>
+<div class="stats"><div class="ms" id="mst"><i></i><i></i><i></i></div><div id="dly"></div><div id="rw"></div></div>
+<div id="wrap"><div id="grid"></div><svg id="svg"><polyline id="pl"/></svg></div>
+<div class="btns"><button id="undo">↶ <span id="undoT">Undo</span><span class="adb">AD</span></button><button id="hint">💡 <span id="hintT">Hint</span><span class="adb">AD</span></button><button id="reset">⟲ <span id="resetT">Restart</span></button></div>
+<div class="msg" id="msg"></div>
+<div class="ov" id="win"><div class="card"><h2 id="wh"></h2><p id="wt"></p><div class="row"><button class="pri" id="next"></button> <button id="wm"></button></div><div class="row" style="margin-top:10px"><button id="wretry" style="display:none"></button></div></div></div>
+<div class="ov" id="sel"><div class="card"><h2 id="selT"></h2><div class="lg" id="lg"></div><button id="cl"></button></div></div>
+<div class="ov" id="md"><div class="card"><h2 id="mdT"></h2><p id="mdD"></p><div class="err" id="mdE"></div><div class="row" id="mdB"></div></div></div>
+<div class="ov" id="adsim"><div class="card"><div class="sp"></div><p id="adsimT" style="margin:0"></p></div></div>
+<canvas id="cf"></canvas>
+<script>
+const I18N={
+en:{lvl:'Level',undo:'Undo',hint:'Hint',restart:'Restart',
+ msg:'Drag from the dot through every block once. Removing your line counts as a mistake — after 3 mistakes you must watch an ad to continue.',
+ win:'Level Complete!',winLastT:'🏆 All 550 levels done!',winLastD:'You finished every level. You are a legend!',saving:'Saving…',
+ earned:'Level {n} complete! <span class="gain">+{r}</span> added to your balance.',replay:'Level {n} complete. You already got the reward for this level.',plain:'Level {n} complete.',
+ retry:'Retry',next:'Next level →',levels:'Levels',
+ dlT:'Daily limit reached',dlD:'You have played {n} new levels today. Come back tomorrow for more, or replay earlier levels (no reward).',
+ failT:'3 mistakes!',failD:'Watch a short ad to continue from where you stopped. If you leave, this level stays locked.',failBtn:'▶ Watch ad & continue',leave:'Leave',
+ lockT:'Level locked',lockD:'Watch a short ad to unlock this level. It will restart from the beginning.',lockBtn:'▶ Watch ad & unlock',
+ askHintT:'Get a hint',askHintD:'Watch a short ad to reveal the next steps. One hint per level.',
+ askUndoT:'Undo last move',askUndoD:'Watch a short ad to undo your last move. One undo per level.',
+ watch:'▶ Watch ad',cancel:'Cancel',adFail:'Ad is not available right now. Please try again.',used:'Already used on this level',
+ mist:'Mistake {n}/3',first:'Finish the earlier levels first',dayDone:'Daily limit reached — come back tomorrow',
+ saveFail:'Could not save your progress. Check your connection and retry.',initFail:'Could not load the game. Check your connection and retry.',
+ today:'Today',perLevel:'per level',demo:'Demo ad…'},
+bn:{lvl:'লেভেল',undo:'আনডু',hint:'হিন্ট',restart:'রিস্টার্ট',
+ msg:'ডট থেকে শুরু করে প্রতিটি ব্লকের উপর দিয়ে একবার লাইন টানুন। লাইন মুছলে সেটা একটি ভুল — ৩টি ভুল হলে চালিয়ে যেতে অ্যাড দেখতে হবে।',
+ win:'লেভেল সম্পন্ন!',winLastT:'🏆 সব ৫৫০ লেভেল শেষ!',winLastD:'আপনি সব লেভেল জিতেছেন। আপনি একজন কিংবদন্তি!',saving:'সেভ হচ্ছে…',
+ earned:'লেভেল {n} সম্পন্ন! আপনার ব্যালেন্সে <span class="gain">+{r}</span> যোগ হয়েছে।',replay:'লেভেল {n} সম্পন্ন। এই লেভেলের রিওয়ার্ড আপনি আগেই পেয়েছেন।',plain:'লেভেল {n} সম্পন্ন।',
+ retry:'আবার চেষ্টা',next:'পরের লেভেল →',levels:'লেভেল',
+ dlT:'আজকের সীমা শেষ',dlD:'আজ আপনি {n}টি নতুন লেভেল খেলেছেন। আরও খেলতে কাল আসুন, অথবা আগের লেভেল আবার খেলুন (রিওয়ার্ড নেই)।',
+ failT:'৩টি ভুল!',failD:'যেখানে থামলেন সেখান থেকে চালিয়ে যেতে একটি ছোট অ্যাড দেখুন। চলে গেলে এই লেভেল লক থাকবে।',failBtn:'▶ অ্যাড দেখে চালিয়ে যান',leave:'বের হন',
+ lockT:'লেভেল লক',lockD:'এই লেভেল খুলতে একটি ছোট অ্যাড দেখুন। লেভেল শুরু থেকে আবার শুরু হবে।',lockBtn:'▶ অ্যাড দেখে আনলক করুন',
+ askHintT:'হিন্ট নিন',askHintD:'পরের ধাপগুলো দেখতে একটি ছোট অ্যাড দেখুন। প্রতি লেভেলে একবার।',
+ askUndoT:'শেষ চাল আনডু',askUndoD:'শেষ চালটি ফেরাতে একটি ছোট অ্যাড দেখুন। প্রতি লেভেলে একবার।',
+ watch:'▶ অ্যাড দেখুন',cancel:'বাতিল',adFail:'এখন অ্যাড পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।',used:'এই লেভেলে আগেই ব্যবহার করেছেন',
+ mist:'ভুল {n}/৩',first:'আগে আগের লেভেলগুলো শেষ করুন',dayDone:'আজকের সীমা শেষ — কাল আবার আসুন',
+ saveFail:'অগ্রগতি সেভ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',initFail:'গেম লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+ today:'আজ',perLevel:'প্রতি লেভেলে',demo:'ডেমো অ্যাড…'},
+hi:{lvl:'लेवल',undo:'अनडू',hint:'हिंट',restart:'रीस्टार्ट',
+ msg:'डॉट से शुरू करके हर ब्लॉक पर एक बार लाइन खींचें। लाइन हटाना एक गलती गिना जाता है — 3 गलतियों के बाद जारी रखने के लिए विज्ञापन देखना होगा।',
+ win:'लेवल पूरा!',winLastT:'🏆 सभी 550 लेवल पूरे!',winLastD:'आपने सारे लेवल पूरे कर लिए। आप लीजेंड हैं!',saving:'सेव हो रहा है…',
+ earned:'लेवल {n} पूरा! आपके बैलेंस में <span class="gain">+{r}</span> जुड़ गए।',replay:'लेवल {n} पूरा। इस लेवल का इनाम आप पहले ही पा चुके हैं।',plain:'लेवल {n} पूरा।',
+ retry:'फिर कोशिश करें',next:'अगला लेवल →',levels:'लेवल',
+ dlT:'आज की सीमा पूरी',dlD:'आज आपने {n} नए लेवल खेले। और खेलने के लिए कल आएँ, या पुराने लेवल दोबारा खेलें (इनाम नहीं)।',
+ failT:'3 गलतियाँ!',failD:'जहाँ रुके थे वहीं से जारी रखने के लिए एक छोटा विज्ञापन देखें। छोड़ने पर यह लेवल लॉक रहेगा।',failBtn:'▶ विज्ञापन देखकर जारी रखें',leave:'छोड़ें',
+ lockT:'लेवल लॉक है',lockD:'इस लेवल को खोलने के लिए एक छोटा विज्ञापन देखें। लेवल शुरू से दोबारा शुरू होगा।',lockBtn:'▶ विज्ञापन देखकर अनलॉक करें',
+ askHintT:'हिंट पाएँ',askHintD:'अगले कदम देखने के लिए एक छोटा विज्ञापन देखें। हर लेवल में एक हिंट।',
+ askUndoT:'आखिरी चाल अनडू',askUndoD:'आखिरी चाल वापस लेने के लिए एक छोटा विज्ञापन देखें। हर लेवल में एक बार।',
+ watch:'▶ विज्ञापन देखें',cancel:'रद्द करें',adFail:'अभी विज्ञापन उपलब्ध नहीं है। कृपया फिर कोशिश करें।',used:'इस लेवल में पहले ही इस्तेमाल हो चुका',
+ mist:'गलती {n}/3',first:'पहले पिछले लेवल पूरे करें',dayDone:'आज की सीमा पूरी — कल फिर आएँ',
+ saveFail:'प्रगति सेव नहीं हो सकी। कनेक्शन जाँचकर फिर कोशिश करें।',initFail:'गेम लोड नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।',
+ today:'आज',perLevel:'प्रति लेवल',demo:'डेमो विज्ञापन…'},
+ur:{lvl:'لیول',undo:'انڈو',hint:'اشارہ',restart:'دوبارہ شروع',
+ msg:'ڈاٹ سے شروع کر کے ہر بلاک پر ایک بار لائن کھینچیں۔ لائن ہٹانا ایک غلطی گنا جاتا ہے — 3 غلطیوں کے بعد جاری رکھنے کے لیے اشتہار دیکھنا ہوگا۔',
+ win:'لیول مکمل!',winLastT:'🏆 تمام 550 لیول مکمل!',winLastD:'آپ نے سارے لیول مکمل کر لیے۔ آپ لیجنڈ ہیں!',saving:'محفوظ ہو رہا ہے…',
+ earned:'لیول {n} مکمل! آپ کے بیلنس میں <span class="gain">+{r}</span> شامل ہو گئے۔',replay:'لیول {n} مکمل۔ اس لیول کا انعام آپ پہلے ہی لے چکے ہیں۔',plain:'لیول {n} مکمل۔',
+ retry:'دوبارہ کوشش',next:'اگلا لیول ←',levels:'لیولز',
+ dlT:'آج کی حد پوری',dlD:'آج آپ نے {n} نئے لیول کھیلے۔ مزید کے لیے کل آئیں، یا پرانے لیول دوبارہ کھیلیں (انعام نہیں)۔',
+ failT:'3 غلطیاں!',failD:'جہاں رکے تھے وہیں سے جاری رکھنے کے لیے ایک مختصر اشتہار دیکھیں۔ چھوڑ دیا تو یہ لیول لاک رہے گا۔',failBtn:'▶ اشتہار دیکھ کر جاری رکھیں',leave:'چھوڑیں',
+ lockT:'لیول لاک ہے',lockD:'یہ لیول کھولنے کے لیے ایک مختصر اشتہار دیکھیں۔ لیول شروع سے دوبارہ شروع ہوگا۔',lockBtn:'▶ اشتہار دیکھ کر ان لاک کریں',
+ askHintT:'اشارہ لیں',askHintD:'اگلے قدم دیکھنے کے لیے ایک مختصر اشتہار دیکھیں۔ ہر لیول میں ایک اشارہ۔',
+ askUndoT:'آخری چال واپس',askUndoD:'آخری چال واپس کرنے کے لیے ایک مختصر اشتہار دیکھیں۔ ہر لیول میں ایک بار۔',
+ watch:'▶ اشتہار دیکھیں',cancel:'منسوخ',adFail:'ابھی اشتہار دستیاب نہیں۔ دوبارہ کوشش کریں۔',used:'اس لیول میں پہلے ہی استعمال ہو چکا',
+ mist:'غلطی {n}/3',first:'پہلے پچھلے لیول مکمل کریں',dayDone:'آج کی حد پوری — کل دوبارہ آئیں',
+ saveFail:'پیش رفت محفوظ نہ ہو سکی۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',initFail:'گیم لوڈ نہ ہو سکا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
+ today:'آج',perLevel:'فی لیول',demo:'ڈیمو اشتہار…'},
+ar:{lvl:'المستوى',undo:'تراجع',hint:'تلميح',restart:'إعادة',
+ msg:'اسحب من النقطة عبر كل كتلة مرة واحدة. إزالة الخط تُحتسب خطأً — بعد 3 أخطاء عليك مشاهدة إعلان للمتابعة.',
+ win:'اكتمل المستوى!',winLastT:'🏆 أنهيت كل المستويات الـ550!',winLastD:'لقد أنهيت جميع المستويات. أنت أسطورة!',saving:'جارٍ الحفظ…',
+ earned:'اكتمل المستوى {n}! أُضيف <span class="gain">+{r}</span> إلى رصيدك.',replay:'اكتمل المستوى {n}. حصلت على مكافأة هذا المستوى من قبل.',plain:'اكتمل المستوى {n}.',
+ retry:'إعادة المحاولة',next:'المستوى التالي ←',levels:'المستويات',
+ dlT:'تم بلوغ الحد اليومي',dlD:'لعبتَ {n} مستوى جديدًا اليوم. عد غدًا للمزيد، أو أعد لعب مستويات سابقة (بلا مكافأة).',
+ failT:'3 أخطاء!',failD:'شاهد إعلانًا قصيرًا للمتابعة من حيث توقفت. إذا غادرت يبقى هذا المستوى مقفلًا.',failBtn:'▶ شاهد إعلانًا وتابع',leave:'مغادرة',
+ lockT:'المستوى مقفل',lockD:'شاهد إعلانًا قصيرًا لفتح هذا المستوى. سيبدأ من البداية.',lockBtn:'▶ شاهد إعلانًا لفتحه',
+ askHintT:'احصل على تلميح',askHintD:'شاهد إعلانًا قصيرًا لإظهار الخطوات التالية. تلميح واحد لكل مستوى.',
+ askUndoT:'تراجع عن آخر حركة',askUndoD:'شاهد إعلانًا قصيرًا للتراجع عن آخر حركة. مرة واحدة لكل مستوى.',
+ watch:'▶ شاهد إعلانًا',cancel:'إلغاء',adFail:'الإعلان غير متاح الآن. حاول مرة أخرى.',used:'استُخدم بالفعل في هذا المستوى',
+ mist:'الخطأ {n}/3',first:'أنهِ المستويات السابقة أولًا',dayDone:'تم بلوغ الحد اليومي — عد غدًا',
+ saveFail:'تعذّر حفظ تقدمك. تحقق من الاتصال وأعد المحاولة.',initFail:'تعذّر تحميل اللعبة. تحقق من الاتصال وأعد المحاولة.',
+ today:'اليوم',perLevel:'لكل مستوى',demo:'إعلان تجريبي…'},
+fr:{lvl:'Niveau',undo:'Annuler',hint:'Indice',restart:'Recommencer',
+ msg:'Glissez depuis le point à travers chaque bloc une seule fois. Effacer votre ligne compte comme une erreur — après 3 erreurs, regardez une pub pour continuer.',
+ win:'Niveau terminé !',winLastT:'🏆 Les 550 niveaux terminés !',winLastD:'Vous avez fini tous les niveaux. Vous êtes une légende !',saving:'Enregistrement…',
+ earned:'Niveau {n} terminé ! <span class="gain">+{r}</span> ajouté à votre solde.',replay:'Niveau {n} terminé. Vous avez déjà reçu la récompense de ce niveau.',plain:'Niveau {n} terminé.',
+ retry:'Réessayer',next:'Niveau suivant →',levels:'Niveaux',
+ dlT:'Limite quotidienne atteinte',dlD:'Vous avez joué {n} nouveaux niveaux aujourd\'hui. Revenez demain, ou rejouez des niveaux précédents (sans récompense).',
+ failT:'3 erreurs !',failD:'Regardez une courte pub pour continuer là où vous vous êtes arrêté. Si vous quittez, ce niveau reste verrouillé.',failBtn:'▶ Voir la pub et continuer',leave:'Quitter',
+ lockT:'Niveau verrouillé',lockD:'Regardez une courte pub pour déverrouiller ce niveau. Il recommencera depuis le début.',lockBtn:'▶ Voir la pub et déverrouiller',
+ askHintT:'Obtenir un indice',askHintD:'Regardez une courte pub pour révéler les prochaines étapes. Un indice par niveau.',
+ askUndoT:'Annuler le dernier coup',askUndoD:'Regardez une courte pub pour annuler votre dernier coup. Une fois par niveau.',
+ watch:'▶ Voir la pub',cancel:'Annuler',adFail:'Pub indisponible pour le moment. Réessayez.',used:'Déjà utilisé sur ce niveau',
+ mist:'Erreur {n}/3',first:'Terminez d\'abord les niveaux précédents',dayDone:'Limite quotidienne atteinte — revenez demain',
+ saveFail:'Impossible d\'enregistrer votre progression. Vérifiez la connexion et réessayez.',initFail:'Impossible de charger le jeu. Vérifiez la connexion et réessayez.',
+ today:'Aujourd\'hui',perLevel:'par niveau',demo:'Pub de démo…'},
+es:{lvl:'Nivel',undo:'Deshacer',hint:'Pista',restart:'Reiniciar',
+ msg:'Arrastra desde el punto por cada bloque una sola vez. Quitar tu línea cuenta como un error — tras 3 errores debes ver un anuncio para continuar.',
+ win:'¡Nivel completado!',winLastT:'🏆 ¡Los 550 niveles completados!',winLastD:'Terminaste todos los niveles. ¡Eres una leyenda!',saving:'Guardando…',
+ earned:'¡Nivel {n} completado! Se añadieron <span class="gain">+{r}</span> a tu saldo.',replay:'Nivel {n} completado. Ya recibiste la recompensa de este nivel.',plain:'Nivel {n} completado.',
+ retry:'Reintentar',next:'Siguiente nivel →',levels:'Niveles',
+ dlT:'Límite diario alcanzado',dlD:'Hoy jugaste {n} niveles nuevos. Vuelve mañana, o repite niveles anteriores (sin recompensa).',
+ failT:'¡3 errores!',failD:'Mira un anuncio corto para continuar donde lo dejaste. Si sales, este nivel queda bloqueado.',failBtn:'▶ Ver anuncio y continuar',leave:'Salir',
+ lockT:'Nivel bloqueado',lockD:'Mira un anuncio corto para desbloquear este nivel. Empezará desde el principio.',lockBtn:'▶ Ver anuncio y desbloquear',
+ askHintT:'Obtener una pista',askHintD:'Mira un anuncio corto para ver los siguientes pasos. Una pista por nivel.',
+ askUndoT:'Deshacer última jugada',askUndoD:'Mira un anuncio corto para deshacer tu última jugada. Una vez por nivel.',
+ watch:'▶ Ver anuncio',cancel:'Cancelar',adFail:'El anuncio no está disponible ahora. Inténtalo de nuevo.',used:'Ya usado en este nivel',
+ mist:'Error {n}/3',first:'Termina primero los niveles anteriores',dayDone:'Límite diario alcanzado — vuelve mañana',
+ saveFail:'No se pudo guardar tu progreso. Revisa tu conexión e inténtalo de nuevo.',initFail:'No se pudo cargar el juego. Revisa tu conexión e inténtalo de nuevo.',
+ today:'Hoy',perLevel:'por nivel',demo:'Anuncio de prueba…'},
+id:{lvl:'Level',undo:'Urungkan',hint:'Petunjuk',restart:'Ulangi',
+ msg:'Seret dari titik melewati setiap blok satu kali. Menghapus garis dihitung sebagai kesalahan — setelah 3 kesalahan, tonton iklan untuk melanjutkan.',
+ win:'Level Selesai!',winLastT:'🏆 Semua 550 level selesai!',winLastD:'Kamu menyelesaikan semua level. Kamu legenda!',saving:'Menyimpan…',
+ earned:'Level {n} selesai! <span class="gain">+{r}</span> ditambahkan ke saldomu.',replay:'Level {n} selesai. Kamu sudah mendapat hadiah level ini.',plain:'Level {n} selesai.',
+ retry:'Coba lagi',next:'Level berikutnya →',levels:'Level',
+ dlT:'Batas harian tercapai',dlD:'Hari ini kamu sudah memainkan {n} level baru. Kembali besok, atau mainkan ulang level sebelumnya (tanpa hadiah).',
+ failT:'3 kesalahan!',failD:'Tonton iklan singkat untuk melanjutkan dari tempat berhenti. Jika keluar, level ini tetap terkunci.',failBtn:'▶ Tonton iklan & lanjut',leave:'Keluar',
+ lockT:'Level terkunci',lockD:'Tonton iklan singkat untuk membuka level ini. Level akan mulai dari awal.',lockBtn:'▶ Tonton iklan & buka',
+ askHintT:'Dapatkan petunjuk',askHintD:'Tonton iklan singkat untuk melihat langkah berikutnya. Satu petunjuk per level.',
+ askUndoT:'Urungkan langkah terakhir',askUndoD:'Tonton iklan singkat untuk mengurungkan langkah terakhir. Satu kali per level.',
+ watch:'▶ Tonton iklan',cancel:'Batal',adFail:'Iklan belum tersedia. Silakan coba lagi.',used:'Sudah dipakai di level ini',
+ mist:'Kesalahan {n}/3',first:'Selesaikan level sebelumnya dulu',dayDone:'Batas harian tercapai — kembali besok',
+ saveFail:'Gagal menyimpan progres. Periksa koneksi lalu coba lagi.',initFail:'Gagal memuat game. Periksa koneksi lalu coba lagi.',
+ today:'Hari ini',perLevel:'per level',demo:'Iklan demo…'},
+tr:{lvl:'Seviye',undo:'Geri al',hint:'İpucu',restart:'Yeniden başlat',
+ msg:'Noktadan başlayıp her bloktan bir kez geçecek şekilde sürükleyin. Çizgiyi silmek bir hata sayılır — 3 hatadan sonra devam etmek için reklam izlemelisiniz.',
+ win:'Seviye tamamlandı!',winLastT:'🏆 550 seviyenin hepsi bitti!',winLastD:'Tüm seviyeleri bitirdiniz. Siz bir efsanesiniz!',saving:'Kaydediliyor…',
+ earned:'Seviye {n} tamamlandı! Bakiyenize <span class="gain">+{r}</span> eklendi.',replay:'Seviye {n} tamamlandı. Bu seviyenin ödülünü daha önce aldınız.',plain:'Seviye {n} tamamlandı.',
+ retry:'Tekrar dene',next:'Sonraki seviye →',levels:'Seviyeler',
+ dlT:'Günlük sınır doldu',dlD:'Bugün {n} yeni seviye oynadınız. Yarın tekrar gelin veya önceki seviyeleri tekrar oynayın (ödül yok).',
+ failT:'3 hata!',failD:'Kaldığınız yerden devam etmek için kısa bir reklam izleyin. Çıkarsanız bu seviye kilitli kalır.',failBtn:'▶ Reklam izle ve devam et',leave:'Çık',
+ lockT:'Seviye kilitli',lockD:'Bu seviyenin kilidini açmak için kısa bir reklam izleyin. Seviye baştan başlar.',lockBtn:'▶ Reklam izle ve aç',
+ askHintT:'İpucu al',askHintD:'Sonraki adımları görmek için kısa bir reklam izleyin. Seviye başına bir ipucu.',
+ askUndoT:'Son hamleyi geri al',askUndoD:'Son hamlenizi geri almak için kısa bir reklam izleyin. Seviye başına bir kez.',
+ watch:'▶ Reklam izle',cancel:'İptal',adFail:'Reklam şu an kullanılamıyor. Lütfen tekrar deneyin.',used:'Bu seviyede zaten kullanıldı',
+ mist:'Hata {n}/3',first:'Önce önceki seviyeleri bitirin',dayDone:'Günlük sınır doldu — yarın tekrar gelin',
+ saveFail:'İlerlemeniz kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.',initFail:'Oyun yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+ today:'Bugün',perLevel:'seviye başına',demo:'Demo reklam…'},
+pt:{lvl:'Nível',undo:'Desfazer',hint:'Dica',restart:'Reiniciar',
+ msg:'Arraste do ponto por cada bloco uma única vez. Remover sua linha conta como erro — após 3 erros, assista a um anúncio para continuar.',
+ win:'Nível concluído!',winLastT:'🏆 Todos os 550 níveis concluídos!',winLastD:'Você terminou todos os níveis. Você é uma lenda!',saving:'Salvando…',
+ earned:'Nível {n} concluído! <span class="gain">+{r}</span> adicionado ao seu saldo.',replay:'Nível {n} concluído. Você já recebeu a recompensa deste nível.',plain:'Nível {n} concluído.',
+ retry:'Tentar de novo',next:'Próximo nível →',levels:'Níveis',
+ dlT:'Limite diário atingido',dlD:'Hoje você jogou {n} níveis novos. Volte amanhã, ou jogue níveis anteriores de novo (sem recompensa).',
+ failT:'3 erros!',failD:'Assista a um anúncio curto para continuar de onde parou. Se sair, este nível fica bloqueado.',failBtn:'▶ Ver anúncio e continuar',leave:'Sair',
+ lockT:'Nível bloqueado',lockD:'Assista a um anúncio curto para desbloquear este nível. Ele recomeça do início.',lockBtn:'▶ Ver anúncio e desbloquear',
+ askHintT:'Receber uma dica',askHintD:'Assista a um anúncio curto para revelar os próximos passos. Uma dica por nível.',
+ askUndoT:'Desfazer última jogada',askUndoD:'Assista a um anúncio curto para desfazer sua última jogada. Uma vez por nível.',
+ watch:'▶ Ver anúncio',cancel:'Cancelar',adFail:'O anúncio não está disponível agora. Tente novamente.',used:'Já usado neste nível',
+ mist:'Erro {n}/3',first:'Conclua primeiro os níveis anteriores',dayDone:'Limite diário atingido — volte amanhã',
+ saveFail:'Não foi possível salvar seu progresso. Verifique a conexão e tente novamente.',initFail:'Não foi possível carregar o jogo. Verifique a conexão e tente novamente.',
+ today:'Hoje',perLevel:'por nível',demo:'Anúncio de teste…'}
+};
+
+/* ═══════════════ হোস্ট (অ্যাপ) ব্রিজ ═══════════════
+   গেমটা অ্যাপের ভেতরে iframe-এ চলে। রিওয়ার্ড, অ্যাড, লেভেল-লক সব অ্যাপ/সার্ভার করে;
+   গেম শুধু বার্তা পাঠায়। অ্যাপ ছাড়া (সরাসরি খুললে) ডেমো মোডে চলে — রিওয়ার্ড ছাড়া। */
+const $=id=>document.getElementById(id),root=document.documentElement;
+const Q=new URLSearchParams(location.search);
+const LANG=I18N[Q.get('lang')]?Q.get('lang'):'en';
+const L=I18N[LANG],E=I18N.en;
+const t=(k,v)=>{let s=L[k]||E[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+if(['ar','ur'].includes(LANG))root.dir='rtl';
+root.lang=LANG;
+const STANDALONE=window.parent===window;
+let reqId=0;const pend=new Map();
+addEventListener('message',e=>{
+  if(e.source!==window.parent)return;
+  const m=e.data;if(!m||m.lfx!==1||!m.re)return;
+  const p=pend.get(m.re);if(p){pend.delete(m.re);clearTimeout(p.t);p.res(m)}
+});
+function call(type,data,timeout){
+  if(STANDALONE)return localHost(type,data||{});
+  return new Promise(res=>{
+    const id=++reqId,tm=setTimeout(()=>{pend.delete(id);res({ok:false,error:'TIMEOUT'})},timeout||20000);
+    pend.set(id,{res,t:tm});
+    try{window.parent.postMessage(Object.assign({lfx:1,id,type},data||{}),'*')}catch(e){clearTimeout(tm);pend.delete(id);res({ok:false,error:'POST'})}
+  });
+}
+/* ডেমো মোড (অ্যাপের বাইরে): লোকাল অবস্থা, রিওয়ার্ড নেই, অ্যাড নকল */
+function localHost(type,d){
+  const g=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
+  const s=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  if(type==='hello')return Promise.resolve({ok:true,cleared:g('lf5_dcl',0),locked:g('lf5_dlk',[]),daily_max:25,daily_left:25,reward:0,max_level:550,lang:LANG});
+  if(type==='complete'){const c=Math.max(g('lf5_dcl',0),d.level);s('lf5_dcl',c);return Promise.resolve({ok:true,rewarded:false,reward:0,cleared:c,daily_left:25})}
+  if(type==='lock'){const a=g('lf5_dlk',[]);if(!a.includes(d.level))a.push(d.level);s('lf5_dlk',a);return Promise.resolve({ok:true})}
+  if(type==='unlock'){s('lf5_dlk',g('lf5_dlk',[]).filter(x=>x!==d.level));return Promise.resolve({ok:true})}
+  if(type==='ad'){return new Promise(r=>{$('adsimT').textContent=t('demo');$('adsim').classList.add('on');setTimeout(()=>{$('adsim').classList.remove('on');r({ok:true})},1600)})}
+  return Promise.resolve({ok:true});
+}
+
+/* ═══════════════ গেমের অবস্থা ═══════════════ */
+let level=1,C=4,R=5,open=[],sol=[],path=[],cells=[],drag=false,total=0,won=false,snd=true;
+let cleared=0,locked=new Set(),dailyLeft=25,dailyMax=25,reward=0,MAXL=550;
+let mistakes=0,blocked=true,snap=null,failSnap=null,ready=false;
+let used={};
+try{used=JSON.parse(localStorage.getItem('lf5_used')||'{}')||{}}catch(e){}
+const saveUsed=()=>{try{localStorage.setItem('lf5_used',JSON.stringify(used))}catch(e){}};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nbs(i,C,R){const r=Math.floor(i/C),c=i%C,a=[];if(r>0)a.push(i-C);if(r<R-1)a.push(i+C);if(c>0)a.push(i-1);if(c<C-1)a.push(i+1);return a}
+function params(n){
+  if(n<=4)return{C:3+(n>2),R:4,ratio:1,easy:1,cand:10,wp:.9};
+  const t=(n-5)/545,C=5+Math.min(4,Math.floor(t*5));
+  return{C,R:Math.min(12,C+1+(n%3==0?1:0)+(t>.3?1:0)+(t>.6?1:0)+(t>.85?1:0)),ratio:.88+.09*t,easy:0,cand:26+Math.floor(t*24),wp:.5};
+}
+function gen(target,rand,C,R,wp){
+  let best=[];
+  for(let t=0;t<100&&best.length<target;t++){
+    const s=Math.floor(rand()*C*R),vis=new Set([s]),w=[s];
+    for(;;){
+      const cand=nbs(w[w.length-1],C,R).filter(x=>!vis.has(x));
+      if(!cand.length)break;
+      const sc=cand.map(x=>({x,d:nbs(x,C,R).filter(y=>!vis.has(y)).length})).sort((a,b)=>a.d-b.d);
+      const p=rand()<wp?sc[0].x:sc[Math.floor(rand()*sc.length)].x;
+      vis.add(p);w.push(p);
+      if(w.length>=target)break;
+    }
+    if(w.length>best.length)best=w;
+  }
+  return best;
+}
+function count(op,s,tot,C,R){
+  let nodes=0,sols=0;const vis=new Uint8Array(C*R),LIM=30000;
+  function dfs(i,len){
+    if(++nodes>LIM||sols>=500)return;
+    if(len===tot){sols++;return}
+    for(const j of nbs(i,C,R))if(op[j]&&!vis[j]){vis[j]=1;dfs(j,len+1);vis[j]=0}
+  }
+  vis[s]=1;dfs(s,1);
+  return{sols:nodes>LIM?Math.max(sols,50):sols,nodes};
+}
+function pcount(op,s,tot,C,R){
+  const N=C*R,vis=new Uint8Array(N),seen=new Uint8Array(N),adj=[];
+  for(let i=0;i<N;i++)adj.push(nbs(i,C,R).filter(j=>op[j]));
+  let nodes=0,sols=0;const LIM=4000;
+  function ok(h,len){
+    let dead=0;
+    for(let u=0;u<N;u++){if(!op[u]||vis[u])continue;let d=0;for(const v of adj[u])if(!vis[v]||v===h)d++;if(d===0)return false;if(d===1&&++dead>1)return false}
+    seen.fill(0);const st=[h];seen[h]=1;let c=0;
+    while(st.length){const x=st.pop();for(const v of adj[x])if(!vis[v]&&!seen[v]){seen[v]=1;c++;st.push(v)}}
+    return c===tot-len;
+  }
+  function dfs(i,len){
+    if(++nodes>LIM||sols>=20)return;
+    if(len===tot){sols++;return}
+    for(const j of adj[i])if(!vis[j]){vis[j]=1;if(ok(j,len+1))dfs(j,len+1);vis[j]=0}
+  }
+  vis[s]=1;if(ok(s,1))dfs(s,1);
+  return nodes>LIM?20:sols;
+}
+const cache={};
+function build(n){
+  if(cache[n])return cache[n];
+  const p=params(n),rand=rng(n*7919+13);
+  let best=null,bs=-Infinity;
+  for(let k=0;k<p.cand;k++){
+    const w=gen(Math.floor(p.C*p.R*p.ratio),rand,p.C,p.R,p.wp);
+    if(w.length<6)continue;
+    const op=new Array(p.C*p.R).fill(false);w.forEach(i=>op[i]=true);
+    const r=count(op,w[0],w.length,p.C,p.R);
+    const sc=p.easy?r.sols:Math.min(r.nodes,30000)/Math.max(1,pcount(op,w[0],w.length,p.C,p.R));
+    if(sc>bs){bs=sc;best=w}
+  }
+  return cache[n]={C:p.C,R:p.R,sol:best};
+}
+function tier(n){return n<=4?'EASY':n<=100?'HARD':n<=250?'EXPERT':n<=400?'INSANE':'NIGHTMARE'}
+let ac;
+function beep(f,d=.06,v=.08){
+  if(!snd)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function fit(){
+  const h=innerHeight-330,w=Math.min(innerWidth*.92,420,h*C/R+20);
+  $('wrap').style.width=Math.max(170,w)+'px';
+}
+function toast(m){
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2400);
+}
+
+/* ═══════════════ নিয়ম: কোন লেভেল খেলা যাবে ═══════════════ */
+const isNew=n=>n===cleared+1;
+const canPlay=n=>n>=1&&n<=MAXL&&n<=cleared+1&&(n<=cleared||dailyLeft>0);
+const isLocked=n=>locked.has(n);
+const usedOf=n=>used[n]||(used[n]={});
+
+/* ═══════════════ লেভেল সেটআপ ═══════════════ */
+function setup(keepMist){
+  const Lv=build(level);C=Lv.C;R=Lv.R;sol=Lv.sol;
+  open=new Array(C*R).fill(false);sol.forEach(i=>open[i]=true);
+  total=sol.length;path=[sol[0]];won=false;snap=null;failSnap=null;
+  if(!keepMist)mistakes=0;
+  root.style.setProperty('--h',[190,150,28,320,265,50][Math.floor((level-1)/5)%6]);
+  $('lv').textContent=level;$('tr').textContent=tier(level);
+  grid.style.gridTemplateColumns=`repeat(${C},1fr)`;
+  svg.setAttribute('viewBox',`0 0 ${C} ${R}`);
+  grid.innerHTML='';cells=[];
+  for(let i=0;i<C*R;i++){
+    const d=document.createElement('div');d.className='c'+(open[i]?' o':'');d.dataset.i=i;
+    d.appendChild(document.createElement('div'));grid.appendChild(d);cells.push(d);
+  }
+  fit();draw();hud();
+  try{localStorage.setItem('lf5_cur',level)}catch(e){}
+  blocked=false;
+  if(isLocked(level)){blocked=true;showLock()}
+}
+function hud(){
+  [...$('mst').children].forEach((el,i)=>el.classList.toggle('on',i<mistakes));
+  $('dly').innerHTML=`${t('today')}: <b>${dailyMax-dailyLeft}/${dailyMax}</b>`;
+  $('rw').innerHTML=reward>0?`💰 <b>$${(+reward).toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0')}</b> ${t('perLevel')}`:'';
+  const u=usedOf(level);
+  $('undo').disabled=!!u.u;$('hint').disabled=!!u.h;
+}
+function draw(){
+  const set=new Set(path);
+  cells.forEach((el,i)=>{
+    if(!open[i])return;
+    el.classList.toggle('f',set.has(i));el.classList.toggle('s',i===path[0]);el.classList.remove('hint');
+  });
+  pl.setAttribute('points',path.map(i=>`${i%C+.5},${Math.floor(i/C)+.5}`).join(' '));
+  $('pg').style.width=(path.length/total*100)+'%';
+  if(path.length===total&&!won)win();
+}
+
+/* ═══════════════ ভুল (mistake) ═══════════════
+   লাইনের কোনো অংশ মুছে ফেললে (পিছনে টানলে / আগের ঘরে ছুঁলে / Restart দিলে) = ১টা ভুল। */
+function mistake(before){
+  mistakes++;
+  hud();beep(180,.12,.1);
+  if(navigator.vibrate)navigator.vibrate(40);
+  const w=$('wrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');
+  if(mistakes>=3){failSnap=before.slice();onFail()}
+  else toast(t('mist',{n:mistakes}));
+}
+function cutTo(len){
+  if(len>=path.length||len<1)return false;
+  const before=path.slice();
+  path.length=len;draw();
+  mistake(before);
+  return true;
+}
+
+/* ═══════════════ ইনপুট ═══════════════ */
+function at(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest&&e.closest('.c');return c?+c.dataset.i:-1}
+function move(x,y){
+  if(!drag||won||blocked)return;
+  const i=at(x,y);if(i<0||!open[i])return;
+  const last=path[path.length-1];if(i===last)return;
+  if(path.length>1&&i===path[path.length-2]){cutTo(path.length-1);return}
+  const idx=path.indexOf(i);
+  if(idx>=0){cutTo(idx+1);return}
+  if(nbs(last,C,R).includes(i)){path.push(i);beep(320+path.length*14);draw();if(navigator.vibrate)navigator.vibrate(8)}
+}
+$('wrap').addEventListener('pointerdown',e=>{
+  if(won||blocked)return;
+  const i=at(e.clientX,e.clientY);if(i<0||!open[i])return;
+  const idx=path.indexOf(i);
+  if(idx>=0&&idx<path.length-1){if(cutTo(idx+1)&&blocked)return}
+  if(!blocked)drag=true;
+});
+addEventListener('pointermove',e=>move(e.clientX,e.clientY));
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointercancel',()=>drag=false);
+addEventListener('resize',fit);
+
+/* ═══════════════ মডাল (সাধারণ) ═══════════════ */
+function modal(o){
+  $('mdT').textContent=o.title;$('mdD').textContent=o.text||'';$('mdE').textContent='';
+  const b=$('mdB');b.innerHTML='';
+  (o.btns||[]).forEach(x=>{
+    const el=document.createElement('button');el.textContent=x.t;if(x.pri)el.className='pri';
+    el.onclick=async()=>{
+      if(x.keep){[...b.children].forEach(c=>c.disabled=true);await x.fn(o);[...b.children].forEach(c=>c.disabled=false)}
+      else{await x.fn(o)}
+    };
+    b.appendChild(el);
+  });
+  $('md').classList.add('on');
+}
+const closeModal=()=>$('md').classList.remove('on');
+const modalErr=m=>{$('mdE').textContent=m};
+
+/* রিওয়ার্ডেড অ্যাড চাওয়া (অ্যাপ অ্যাড দেখায়) */
+async function rewarded(){
+  const r=await call('ad',{kind:'rewarded'},120000);
+  return !!(r&&r.ok);
+}
+/* অ্যাড দেখার আগে ইউজারকে জানানো + অ্যাড দেখলে true */
+function askAd(titleK,descK){
+  return new Promise(res=>{
+    modal({title:t(titleK),text:t(descK),btns:[
+      {t:t('watch'),pri:1,keep:1,fn:async()=>{
+        if(await rewarded()){closeModal();res(true)}else modalErr(t('adFail'))
+      }},
+      {t:t('cancel'),fn:()=>{closeModal();res(false)}}
+    ]});
+  });
+}
+
+/* ═══════════════ হিন্ট / আনডু / রিস্টার্ট ═══════════════ */
+$('undo').onclick=async()=>{
+  if(won||blocked)return;
+  const u=usedOf(level);if(u.u){toast(t('used'));return}
+  if(path.length<=1)return;
+  blocked=true;
+  if(await askAd('askUndoT','askUndoD')){
+    u.u=1;saveUsed();
+    if(path.length>1){path.pop();draw()}
+  }
+  blocked=false;hud();
+};
+$('hint').onclick=async()=>{
+  if(won||blocked)return;
+  const u=usedOf(level);if(u.h){toast(t('used'));return}
+  blocked=true;
+  if(await askAd('askHintT','askHintD')){
+    u.h=1;saveUsed();
+    if(!path.every((v,k)=>v===sol[k]))path=[sol[0]];
+    path=sol.slice(0,Math.min(total,path.length+2));draw();
+    if(!won&&path.length<total)cells[sol[path.length]].classList.add('hint');
+  }
+  if(!won)blocked=false;
+  hud();
+};
+$('reset').onclick=()=>{
+  if(won||blocked)return;
+  if(path.length<=1)return;
+  const before=path.slice();
+  path=[sol[0]];draw();
+  mistake(before);   // Restart-এ আঁকা লাইন মুছে যায়, তাই এটাও ১টা ভুল
+};
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+
+/* ═══════════════ ৩ ভুল: অ্যাড দেখে চালিয়ে যাওয়া অথবা লক ═══════════════ */
+async function onFail(){
+  blocked=true;drag=false;
+  call('lock',{level});locked.add(level);   // আগে লক করা হয়, অ্যাড দেখলে খোলে
+  modal({title:t('failT'),text:t('failD'),btns:[
+    {t:t('failBtn'),pri:1,keep:1,fn:async()=>{
+      if(!await rewarded()){modalErr(t('adFail'));return}
+      const r=await call('unlock',{level});
+      if(r&&r.ok===false){modalErr(t('saveFail'));return}
+      locked.delete(level);
+      closeModal();
+      path=(failSnap||[sol[0]]).slice();mistakes=0;failSnap=null;
+      blocked=false;draw();hud();
+    }},
+    {t:t('leave'),fn:()=>{closeModal();menu()}}
+  ]});
+}
+function showLock(){
+  modal({title:t('lockT'),text:t('lockD'),btns:[
+    {t:t('lockBtn'),pri:1,keep:1,fn:async()=>{
+      if(!await rewarded()){modalErr(t('adFail'));return}
+      const r=await call('unlock',{level});
+      if(r&&r.ok===false){modalErr(t('saveFail'));return}
+      locked.delete(level);closeModal();
+      setup();           // শুরু থেকে আবার
+    }},
+    {t:t('levels'),fn:()=>{closeModal();menu()}}
+  ]});
+}
+
+/* ═══════════════ জেতা ═══════════════ */
+function confetti(){
+  const cv=$('cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*14-3,c:`hsl(${Math.random()*360} 100% 65%)`,s:4+Math.random()*5}));
+  let f=0;(function a(){
+    x.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)});
+    if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+let winLevel=0;
+function win(){
+  won=true;drag=false;blocked=true;winLevel=level;
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.25,.1),k*110));
+  confetti();
+  $('wh').textContent=t('win');
+  $('wt').textContent=t('saving');
+  $('next').style.display='none';$('wm').textContent=t('levels');$('wretry').style.display='none';
+  setTimeout(()=>$('win').classList.add('on'),500);
+  settle();
+}
+async function settle(tries){
+  tries=tries||0;
+  const n=winLevel;
+  let r=await call('complete',{level:n});
+  if(r&&r.error==='TOO_FAST'&&tries<2){await new Promise(z=>setTimeout(z,3200));return settle(tries+1)}
+  if(!r||r.ok!==true){
+    // সার্ভারে সেভ হয়নি — আবার চেষ্টার সুযোগ
+    const dl=r&&r.error==='DAILY_LIMIT';
+    $('wt').textContent=dl?t('dlD',{n:dailyMax}):t('saveFail');
+    if(dl){dailyLeft=0;hud()}
+    else{$('wretry').textContent=t('retry');$('wretry').style.display='';$('wretry').onclick=()=>{$('wretry').style.display='none';$('wt').textContent=t('saving');settle(0)}}
+    return;
+  }
+  cleared=Math.max(cleared,r.cleared||n);
+  if(typeof r.daily_left==='number')dailyLeft=r.daily_left;
+  delete used[n];saveUsed();
+  const last=n>=MAXL;
+  $('wh').textContent=last?t('winLastT'):t('win');
+  if(last)$('wt').textContent=t('winLastD');
+  else if(r.rewarded)$('wt').innerHTML=t('earned',{n,r:'$'+(+r.reward).toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0')});
+  else if(r.replay&&!STANDALONE)$('wt').textContent=t('replay',{n});
+  else $('wt').textContent=t('plain',{n});
+  $('next').textContent=t('next');$('next').style.display=last?'none':'';
+  hud();
+  if(r.rewarded)call('rewarded_credit',{amount:r.reward,level:n});   // অ্যাপ ব্যালেন্স রিফ্রেশ করে
+  setTimeout(()=>call('interstitial',{}),900);                       // লেভেল জিতলে ইন্টারস্টিশিয়াল অ্যাড
+}
+$('next').onclick=()=>{
+  $('win').classList.remove('on');
+  const nx=level+1;
+  if(nx>MAXL)return;
+  if(!canPlay(nx)){
+    if(nx===cleared+1&&dailyLeft<=0){
+      modal({title:t('dlT'),text:t('dlD',{n:dailyMax}),btns:[{t:t('levels'),pri:1,fn:()=>{closeModal();menu()}}]});
+    }else toast(t('first'));
+    return;
+  }
+  level=nx;setup();
+};
+
+/* ═══════════════ লেভেল মেনু ═══════════════ */
+function menu(){
+  const lg=$('lg');lg.innerHTML='';
+  $('selT').textContent=t('levels');$('cl').textContent='✕';
+  [['EASY',1,4],['HARD',5,100],['EXPERT',101,250],['INSANE',251,400],['NIGHTMARE',401,550]].forEach(([n,a,b])=>{
+    const h=document.createElement('h4');h.textContent=`${n} · ${a}–${b}`;lg.appendChild(h);
+    for(let i=a;i<=Math.min(b,MAXL);i++){
+      const bt=document.createElement('button');
+      const done=i<=cleared,lk=isLocked(i),far=i>cleared+1,dayStop=i===cleared+1&&dailyLeft<=0;
+      bt.textContent=lk?'🔒'+i:(done?'✓'+i:(far?'🔒'+i:(dayStop?'⏳'+i:i)));
+      if(done)bt.className='d';
+      if(lk)bt.className='lk';
+      if(far||dayStop)bt.classList.add('x');
+      if(i===level)bt.classList.add('cu');
+      bt.onclick=()=>{
+        if(far){toast(t('first'));return}
+        if(dayStop){toast(t('dayDone'));return}
+        level=i;$('sel').classList.remove('on');$('win').classList.remove('on');setup();
+      };
+      lg.appendChild(bt);
+    }
+  });
+  $('win').classList.remove('on');$('sel').classList.add('on');
+  const cu=lg.querySelector('.cu');if(cu)setTimeout(()=>cu.scrollIntoView({block:'center'}),30);
+}
+$('menu').onclick=()=>{if(!$('md').classList.contains('on'))menu()};
+$('wm').onclick=menu;$('cl').onclick=()=>{
+  $('sel').classList.remove('on');
+  if(won&&!$('win').classList.contains('on')&&winLevel)$('win').classList.add('on');
+};
+
+/* ═══════════════ শুরু ═══════════════ */
+const grid=$('grid'),svg=$('svg'),pl=$('pl');
+function applyI18n(){
+  $('lvT').textContent=t('lvl');$('undoT').textContent=t('undo');$('hintT').textContent=t('hint');$('resetT').textContent=t('restart');
+  $('msg').textContent=t('msg');$('wm').textContent=t('levels');
+}
+async function boot(){
+  applyI18n();
+  const r=await call('hello',{});
+  if(!r||r.ok!==true){
+    modal({title:'LineFlow',text:t('initFail'),btns:[{t:t('retry'),pri:1,fn:()=>{closeModal();boot()}}]});
+    return;
+  }
+  cleared=+r.cleared||0;locked=new Set((r.locked||[]).map(Number));
+  dailyLeft=typeof r.daily_left==='number'?r.daily_left:25;dailyMax=+r.daily_max||25;
+  reward=+r.reward||0;MAXL=+r.max_level||550;
+  let cur=+localStorage.getItem('lf5_cur')||cleared+1;
+  if(cur>cleared+1)cur=cleared+1;
+  if(cur===cleared+1&&dailyLeft<=0)cur=Math.max(1,cleared);
+  level=Math.min(Math.max(1,cur),MAXL);
+  ready=true;setup();
+}
+boot();
+</script>
+</body>
+</html>
