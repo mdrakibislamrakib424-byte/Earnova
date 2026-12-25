@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Block Puzzle 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;background:radial-gradient(circle at 50% 30%,#5b3aa8,#27155c 50%,#10082b);user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.app{max-width:460px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:14px;padding:11px 14px;background:#6d4ad0;box-shadow:0 5px 0 #3a2380,inset 0 2px 0 #fff5;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #3a2380}
+.row{display:flex;gap:9px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;text-align:center}
+.goals div{background:#0005;border-radius:12px;padding:7px;font-size:12px;color:#cbbcff}.goals b{display:block;font-size:21px;color:#ffe071}
+.stage{perspective:900px;padding:10px 0 22px}
+.frame{transform:rotateX(13deg);padding:9px;border-radius:20px;background:linear-gradient(#8b6be8,#4b2fa3);box-shadow:0 14px 0 #2a1766,0 30px 35px #000a,inset 0 2px 0 #fff6}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:6px;border-radius:13px;background:#160c3a;box-shadow:inset 0 5px 14px #000}
+.cell{aspect-ratio:1;border-radius:7px;background:#24155a;box-shadow:inset 0 3px 5px #0008;position:relative;display:grid;place-items:center}
+.on{background:linear-gradient(140deg,#fff7,#fff0 45%,#0003),var(--c);box-shadow:0 5px 0 var(--d),0 8px 7px #0007,inset 0 2px 0 #fff9;transform:translateY(-4px)}
+.gem:after{content:"";width:48%;height:48%;transform:rotate(45deg);background:linear-gradient(135deg,#fff,#7ff6ff 40%,#0a84c9);box-shadow:0 0 9px #8ff;border-radius:3px}
+.ice{outline:2px solid #e8fbff;outline-offset:-3px;filter:saturate(.45) brightness(1.3)}
+.ghost{background:var(--c);opacity:.55}.clearing{outline:3px solid #fff;filter:brightness(1.8)}
+.pop{animation:pop .45s forwards}@keyframes pop{to{transform:translateY(-30px) scale(.1) rotate(90deg);opacity:0}}
+.hint{animation:blink .5s 6 alternate}@keyframes blink{to{background:#ffe071}}
+#msg{min-height:20px;text-align:center;font-size:13px;color:#ffe071;margin-bottom:8px}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.slot{height:96px;border-radius:16px;background:#0004;display:grid;place-items:center;touch-action:none;cursor:grab;border:2px solid transparent}
+.sel{border-color:#ffe071;background:#ffffff1c}
+.mini{display:grid;gap:3px;grid-auto-rows:17px;transform:rotateX(18deg)}.mini i{border-radius:4px}.mini .on{transform:none;box-shadow:0 4px 0 var(--d),inset 0 2px 0 #fff9}
+.tools button{flex:1;font-size:13px;padding:11px 4px}
+#over{position:fixed;inset:0;background:#0a0520e6;display:none;place-items:center;padding:18px;z-index:5}
+.modal{width:min(100%,380px);max-height:88vh;overflow:auto;text-align:center;background:linear-gradient(#4b2fa3,#24155a);border-radius:22px;padding:20px;border:2px solid #a98cff}
+.modal h2{margin:0 0 8px;color:#ffe071}.modal button{margin:6px 4px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.levels button{margin:0;padding:9px 0;font-size:14px}.levels small{display:block;color:#ffe071;font-size:9px;min-height:11px}
+button:disabled{opacity:.35;cursor:default}
+@media(max-height:720px){.app{max-width:390px}.slot{height:80px}}
+@media(prefers-reduced-motion:reduce){.pop,.hint{animation-duration:.01s}}
+
+body{background:radial-gradient(circle at 50% 25%,#2f6bd8,#1b2a78 45%,#090a2a) fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 2px),radial-gradient(#7ee7ff66 2px,transparent 3px);background-size:83px 97px,151px 133px}
+h1{font-size:23px;color:#ffe58a;text-shadow:0 2px 0 #b86a00,0 4px 0 #5c3000,0 8px 14px #000a}
+button{background:linear-gradient(#58b7ff,#2563d8);box-shadow:0 5px 0 #15377f,0 9px 12px #0006,inset 0 2px 0 #fff8}
+#hint{background:linear-gradient(#ffcf4d,#e98a00);box-shadow:0 5px 0 #8a4b00,inset 0 2px 0 #fff8}
+#re{background:linear-gradient(#ff7b93,#d52f56);box-shadow:0 5px 0 #7d1430,inset 0 2px 0 #fff8}
+.goals div{background:linear-gradient(#1d3f92,#0d1c52);border:2px solid #6fc6ff66;box-shadow:0 5px 0 #070f33,inset 0 2px 0 #fff3}
+.frame{padding:11px;background:linear-gradient(145deg,#fff1a8,#e9a321 22%,#8a5208 50%,#ffd766 75%,#a86a10);box-shadow:0 8px 0 #7a4706,0 16px 0 #4a2a03,0 32px 36px #000b,inset 0 2px 0 #fffc}
+#board{background:#081038;box-shadow:inset 0 6px 16px #000,0 0 0 3px #6b3d05}
+.cell{background:linear-gradient(#0c1746,#18296a);box-shadow:inset 0 3px 6px #000a,inset 0 -1px 0 #ffffff22}
+.on,.mini .on{background:radial-gradient(circle at 30% 22%,#fffc 0 6%,#fff0 28%),var(--c);border:solid;border-width:4px;border-color:#ffffffa0 #00000030 #00000066 #ffffff55;box-shadow:0 5px 0 var(--d),0 9px 8px #0008}
+.mini .on{border-width:3px}
+.slot{background:linear-gradient(#1b357f,#0c1748);box-shadow:inset 0 4px 10px #0008,0 4px 0 #070f33;border-color:#6fc6ff44}
+.slot.sel{border-color:#ffe071;box-shadow:0 0 18px #ffd34d99,inset 0 0 14px #ffd34d55}
+.slot.lift .mini{opacity:.2}
+#fly{position:fixed;left:0;top:0;display:none;gap:4px;pointer-events:none;z-index:4;filter:drop-shadow(0 16px 10px #0009)}
+#fly i{border-radius:7px}
+.bit{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:3;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg) scale(.2);opacity:0}}
+
+.stage{perspective:none;padding:8px 0 18px}
+.frame{transform:none;padding:8px;border-radius:18px;background:linear-gradient(160deg,#9fdcff,#3f7fe8 30%,#2448a8 70%,#6fb6ff);box-shadow:0 7px 0 #162c6e,0 18px 30px #000a,inset 0 2px 0 #fff9}
+#board{gap:0;padding:4px;border-radius:12px;background:#101b4d;box-shadow:inset 0 3px 10px #000b}
+.cell{border-radius:0;background:#152260;box-shadow:inset 0 0 0 .5px #6f8fe02e}
+.cell.alt{background:#182768}
+.cell.on,.cell.ghost{border-radius:7px}
+.cell.on{transform:none;background:radial-gradient(circle at 30% 22%,#fffb 0 5%,#fff0 26%),var(--c);border:solid;border-width:4px;border-color:#ffffff99 #00000033 #00000059 #ffffff55;box-shadow:inset 0 0 0 1px #ffffff22,0 0 0 .5px #101b4d}
+.cell.ghost{background:var(--c)}
+#fly{gap:0}
+
+body{background:radial-gradient(circle at 50% 25%,var(--w1,#2f6bd8),var(--w2,#1b2a78) 45%,#090a2a) fixed}
+.tools button{font-size:12px}#ham.armed{outline:3px solid #fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.tabs button{flex:none;margin:0;padding:8px 11px;font-size:12px}.tabs .cur{outline:3px solid #ffe071}
+#banner{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:32px;font-weight:900;color:#ffe58a;text-shadow:0 3px 0 #8a4b00,0 8px 20px #000;pointer-events:none;z-index:4;opacity:0}
+#banner.show{animation:ban 1.3s ease-out}@keyframes ban{0%{opacity:0;transform:scale(.4)}20%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-40px)}}
+:root{--gm-card:#2a1a6e;--gm-bd:#a98cff;--gm-btn:#2563d8;--gm-ac:#ffe071}
+[hidden]{display:none!important}
+.levels .lk{outline:2px solid #ff4d6d}.levels .x{opacity:.45}
+.tools button{font-size:11px;line-height:1.2;padding:9px 2px}
+.goals div{font-size:11px}
+</style></head><body>
+<main class="app">
+<div class="row"><button id="map"></button><h1 id="title"></h1><button id="snd" aria-label="Sound">🔊</button></div>
+<div class="goals"><div><span id="g1"></span><b id="gl"></b></div><div><span id="g2"></span><b id="gg"></b></div><div><span id="g3"></span><b id="sc"></b></div></div>
+<div id="dly" style="text-align:center;font-size:12px;color:#cbbcff;margin-top:-2px"></div>
+<div class="stage"><div class="frame"><div id="board"></div></div></div>
+<div id="msg"></div><div id="tray"></div>
+<div class="row tools"><button id="rot"></button><button id="hint"></button><button id="ham"></button><button id="mix"></button><button id="re"></button></div>
+</main>
+<div id="fly"></div><div id="banner"></div><div id="over"><div class="modal" id="modal"></div></div>
+<script src="common.js"></script>
+<script>
+const BI={
+en:{lines:'Lines left',gemsL:'Gems left',score:'Score',rotate:'Rotate',world:'{w} world',combo:'Combo x{n}',great:'Great!',lineClr:'Line cleared!',lines2:'{n} lines at once!',
+m1:'Drag a block to the board, or tap a block and then a square.',m3:'Clear the gems by completing their row or column.',mIce:'Frosted blocks need two clears.',mGoal:'Complete rows and columns to reach the goal.',
+mBreak:'Tap a filled square to break it.',mHam:'Tap any block on the board to break it.',mChoose:'Choose a block first.',mFit:'It does not fit there. Try another square.',mNew:'New blocks!',mHint:'The flashing squares are one place it fits.',mNoSpace:'No space. Use the hammer or shuffle button.',
+noSpaceT:'No space left',noSpaceD:'None of your blocks fit. Watch a short ad to get new blocks and continue. If you leave, this level stays locked.',winT:'Level {n} complete!',res:'Score {s}, {m} blocks used',blk:'Level {n} / {t}'},
+bn:{lines:'বাকি লাইন',gemsL:'বাকি রত্ন',score:'স্কোর',rotate:'ঘোরান',world:'{w} জগৎ',combo:'কম্বো x{n}',great:'দারুণ!',lineClr:'লাইন সাফ!',lines2:'একসাথে {n}টি লাইন!',
+m1:'ব্লক টেনে বোর্ডে ফেলুন, অথবা ব্লকে ট্যাপ করে তারপর একটি ঘরে ট্যাপ করুন।',m3:'রত্নের সারি বা কলাম পূর্ণ করে রত্ন সাফ করুন।',mIce:'বরফ ব্লক ভাঙতে দুইবার সাফ করতে হয়।',mGoal:'লক্ষ্যে পৌঁছাতে সারি ও কলাম পূর্ণ করুন।',
+mBreak:'ভাঙতে একটি ভরা ঘরে ট্যাপ করুন।',mHam:'ভাঙতে বোর্ডের যেকোনো ব্লকে ট্যাপ করুন।',mChoose:'আগে একটি ব্লক বাছুন।',mFit:'ওখানে বসে না। অন্য ঘর চেষ্টা করুন।',mNew:'নতুন ব্লক!',mHint:'ঝলমলে ঘরগুলোতে এটি বসানো যায়।',mNoSpace:'জায়গা নেই। হ্যামার বা শাফল বোতাম ব্যবহার করুন।',
+noSpaceT:'জায়গা শেষ',noSpaceD:'কোনো ব্লকই বসছে না। নতুন ব্লক পেয়ে চালিয়ে যেতে একটি ছোট অ্যাড দেখুন। চলে গেলে এই লেভেল লক থাকবে।',winT:'লেভেল {n} পার!',res:'স্কোর {s}, {m}টি ব্লক ব্যবহার',blk:'লেভেল {n} / {t}'},
+hi:{lines:'बाकी लाइनें',gemsL:'बाकी रत्न',score:'स्कोर',rotate:'घुमाएँ',world:'{w} दुनिया',combo:'कॉम्बो x{n}',great:'शानदार!',lineClr:'लाइन साफ़!',lines2:'एक साथ {n} लाइनें!',
+m1:'ब्लॉक को बोर्ड पर खींचें, या ब्लॉक पर टैप करके फिर एक खाने पर टैप करें।',m3:'रत्नों की पंक्ति या कॉलम पूरा करके उन्हें साफ़ करें।',mIce:'बर्फ़ीले ब्लॉक को दो बार साफ़ करना पड़ता है।',mGoal:'लक्ष्य तक पहुँचने के लिए पंक्तियाँ और कॉलम पूरे करें।',
+mBreak:'तोड़ने के लिए भरे हुए खाने पर टैप करें।',mHam:'तोड़ने के लिए बोर्ड के किसी भी ब्लॉक पर टैप करें।',mChoose:'पहले एक ब्लॉक चुनें।',mFit:'यह वहाँ नहीं बैठता। दूसरा खाना आज़माएँ।',mNew:'नए ब्लॉक!',mHint:'चमकते खाने वे जगह हैं जहाँ यह बैठता है।',mNoSpace:'जगह नहीं है। हथौड़ा या शफ़ल बटन इस्तेमाल करें।',
+noSpaceT:'जगह ख़त्म',noSpaceD:'कोई भी ब्लॉक नहीं बैठता। नए ब्लॉक पाकर जारी रखने के लिए एक छोटा विज्ञापन देखें। छोड़ने पर यह लेवल लॉक रहेगा।',winT:'लेवल {n} पूरा!',res:'स्कोर {s}, {m} ब्लॉक इस्तेमाल',blk:'लेवल {n} / {t}'},
+ur:{lines:'باقی لائنیں',gemsL:'باقی جواہر',score:'اسکور',rotate:'گھمائیں',world:'{w} دنیا',combo:'کومبو x{n}',great:'شاندار!',lineClr:'لائن صاف!',lines2:'ایک ساتھ {n} لائنیں!',
+m1:'بلاک کو بورڈ پر گھسیٹیں، یا بلاک پر ٹیپ کر کے پھر ایک خانے پر ٹیپ کریں۔',m3:'جواہر کی قطار یا کالم مکمل کر کے انہیں صاف کریں۔',mIce:'برفیلے بلاک کو دو بار صاف کرنا پڑتا ہے۔',mGoal:'ہدف تک پہنچنے کے لیے قطاریں اور کالم مکمل کریں۔',
+mBreak:'توڑنے کے لیے بھرے خانے پر ٹیپ کریں۔',mHam:'توڑنے کے لیے بورڈ کے کسی بھی بلاک پر ٹیپ کریں۔',mChoose:'پہلے ایک بلاک چنیں۔',mFit:'وہاں فٹ نہیں ہوتا۔ دوسرا خانہ آزمائیں۔',mNew:'نئے بلاک!',mHint:'چمکتے خانے وہ جگہ ہیں جہاں یہ فٹ ہوتا ہے۔',mNoSpace:'جگہ نہیں۔ ہتھوڑا یا شفل بٹن استعمال کریں۔',
+noSpaceT:'جگہ ختم',noSpaceD:'کوئی بلاک فٹ نہیں ہوتا۔ نئے بلاک لے کر جاری رکھنے کے لیے ایک مختصر اشتہار دیکھیں۔ چھوڑنے پر یہ لیول لاک رہے گا۔',winT:'لیول {n} مکمل!',res:'اسکور {s}، {m} بلاک استعمال',blk:'لیول {n} / {t}'},
+ar:{lines:'الخطوط المتبقية',gemsL:'الجواهر المتبقية',score:'النقاط',rotate:'تدوير',world:'عالم {w}',combo:'كومبو x{n}',great:'رائع!',lineClr:'تم مسح الخط!',lines2:'{n} خطوط دفعة واحدة!',
+m1:'اسحب مكعبًا إلى اللوحة، أو اضغط على مكعب ثم على مربع.',m3:'امسح الجواهر بإكمال صفها أو عمودها.',mIce:'المكعبات المتجمدة تحتاج مسحين.',mGoal:'أكمل الصفوف والأعمدة للوصول إلى الهدف.',
+mBreak:'اضغط على مربع ممتلئ لتكسيره.',mHam:'اضغط على أي مكعب في اللوحة لتكسيره.',mChoose:'اختر مكعبًا أولًا.',mFit:'لا يناسب هناك. جرّب مربعًا آخر.',mNew:'مكعبات جديدة!',mHint:'المربعات الوامضة هي مكان مناسب.',mNoSpace:'لا توجد مساحة. استخدم المطرقة أو الخلط.',
+noSpaceT:'لا توجد مساحة',noSpaceD:'لا يناسب أي مكعب. شاهد إعلانًا قصيرًا للحصول على مكعبات جديدة والمتابعة. إذا غادرت يبقى المستوى مقفلًا.',winT:'اكتمل المستوى {n}!',res:'النقاط {s}، استُخدم {m} مكعبًا',blk:'المستوى {n} / {t}'},
+fr:{lines:'Lignes restantes',gemsL:'Gemmes restantes',score:'Score',rotate:'Pivoter',world:'Monde {w}',combo:'Combo x{n}',great:'Super !',lineClr:'Ligne effacée !',lines2:'{n} lignes d\'un coup !',
+m1:'Glissez un bloc sur le plateau, ou touchez un bloc puis une case.',m3:'Effacez les gemmes en complétant leur ligne ou colonne.',mIce:'Les blocs givrés demandent deux effacements.',mGoal:'Complétez lignes et colonnes pour atteindre l\'objectif.',
+mBreak:'Touchez une case remplie pour la briser.',mHam:'Touchez un bloc du plateau pour le briser.',mChoose:'Choisissez d\'abord un bloc.',mFit:'Ça ne rentre pas ici. Essayez une autre case.',mNew:'Nouveaux blocs !',mHint:'Les cases clignotantes montrent où ça rentre.',mNoSpace:'Plus de place. Utilisez le marteau ou le mélange.',
+noSpaceT:'Plus de place',noSpaceD:'Aucun bloc ne rentre. Regardez une courte pub pour de nouveaux blocs et continuer. Si vous quittez, ce niveau reste verrouillé.',winT:'Niveau {n} terminé !',res:'Score {s}, {m} blocs utilisés',blk:'Niveau {n} / {t}'},
+es:{lines:'Líneas restantes',gemsL:'Gemas restantes',score:'Puntos',rotate:'Girar',world:'Mundo {w}',combo:'Combo x{n}',great:'¡Genial!',lineClr:'¡Línea completa!',lines2:'¡{n} líneas a la vez!',
+m1:'Arrastra un bloque al tablero, o toca un bloque y luego una casilla.',m3:'Limpia las gemas completando su fila o columna.',mIce:'Los bloques helados necesitan dos limpiezas.',mGoal:'Completa filas y columnas para llegar a la meta.',
+mBreak:'Toca una casilla llena para romperla.',mHam:'Toca cualquier bloque del tablero para romperlo.',mChoose:'Elige un bloque primero.',mFit:'No cabe ahí. Prueba otra casilla.',mNew:'¡Bloques nuevos!',mHint:'Las casillas parpadeantes son un lugar donde cabe.',mNoSpace:'No hay espacio. Usa el martillo o mezclar.',
+noSpaceT:'Sin espacio',noSpaceD:'Ningún bloque cabe. Mira un anuncio corto para obtener bloques nuevos y continuar. Si sales, este nivel queda bloqueado.',winT:'¡Nivel {n} completado!',res:'Puntos {s}, {m} bloques usados',blk:'Nivel {n} / {t}'},
+id:{lines:'Garis tersisa',gemsL:'Permata tersisa',score:'Skor',rotate:'Putar',world:'Dunia {w}',combo:'Kombo x{n}',great:'Hebat!',lineClr:'Garis bersih!',lines2:'{n} garis sekaligus!',
+m1:'Seret blok ke papan, atau ketuk blok lalu ketuk kotak.',m3:'Bersihkan permata dengan melengkapi baris atau kolomnya.',mIce:'Blok beku butuh dua kali bersih.',mGoal:'Lengkapi baris dan kolom untuk mencapai target.',
+mBreak:'Ketuk kotak terisi untuk memecahkannya.',mHam:'Ketuk blok mana pun di papan untuk memecahkannya.',mChoose:'Pilih blok dulu.',mFit:'Tidak muat di sana. Coba kotak lain.',mNew:'Blok baru!',mHint:'Kotak yang berkedip adalah tempat yang muat.',mNoSpace:'Tidak ada ruang. Gunakan palu atau acak.',
+noSpaceT:'Ruang habis',noSpaceD:'Tidak ada blok yang muat. Tonton iklan singkat untuk blok baru dan lanjut. Jika keluar, level ini tetap terkunci.',winT:'Level {n} selesai!',res:'Skor {s}, {m} blok dipakai',blk:'Level {n} / {t}'},
+tr:{lines:'Kalan satır',gemsL:'Kalan mücevher',score:'Skor',rotate:'Döndür',world:'{w} dünyası',combo:'Kombo x{n}',great:'Harika!',lineClr:'Satır temizlendi!',lines2:'Tek seferde {n} satır!',
+m1:'Bir bloğu tahtaya sürükleyin ya da bloğa, sonra bir kareye dokunun.',m3:'Mücevherleri satır veya sütunlarını tamamlayarak temizleyin.',mIce:'Buzlu bloklar iki kez temizlenmeli.',mGoal:'Hedefe ulaşmak için satır ve sütunları tamamlayın.',
+mBreak:'Kırmak için dolu bir kareye dokunun.',mHam:'Kırmak için tahtadaki herhangi bir bloğa dokunun.',mChoose:'Önce bir blok seçin.',mFit:'Oraya sığmıyor. Başka bir kare deneyin.',mNew:'Yeni bloklar!',mHint:'Yanıp sönen kareler sığdığı yerlerden biri.',mNoSpace:'Yer yok. Çekiç veya karıştır düğmesini kullanın.',
+noSpaceT:'Yer kalmadı',noSpaceD:'Hiçbir blok sığmıyor. Yeni bloklar alıp devam etmek için kısa bir reklam izleyin. Çıkarsanız bu seviye kilitli kalır.',winT:'Seviye {n} tamamlandı!',res:'Skor {s}, {m} blok kullanıldı',blk:'Seviye {n} / {t}'},
+pt:{lines:'Linhas restantes',gemsL:'Gemas restantes',score:'Pontos',rotate:'Girar',world:'Mundo {w}',combo:'Combo x{n}',great:'Ótimo!',lineClr:'Linha limpa!',lines2:'{n} linhas de uma vez!',
+m1:'Arraste um bloco para o tabuleiro, ou toque num bloco e depois numa casa.',m3:'Limpe as gemas completando a linha ou coluna delas.',mIce:'Blocos gelados precisam de duas limpezas.',mGoal:'Complete linhas e colunas para atingir a meta.',
+mBreak:'Toque numa casa preenchida para quebrá-la.',mHam:'Toque em qualquer bloco do tabuleiro para quebrá-lo.',mChoose:'Escolha um bloco primeiro.',mFit:'Não cabe ali. Tente outra casa.',mNew:'Blocos novos!',mHint:'As casas piscando mostram onde cabe.',mNoSpace:'Sem espaço. Use o martelo ou embaralhar.',
+noSpaceT:'Sem espaço',noSpaceD:'Nenhum bloco cabe. Assista a um anúncio curto para novos blocos e continuar. Se sair, este nível fica bloqueado.',winT:'Nível {n} concluído!',res:'Pontos {s}, {m} blocos usados',blk:'Nível {n} / {t}'}};
+GM.init('blocks',700,BI);const T=GM.t;
+const $=id=>document.getElementById(id),N=8;
+const COL=[['#22c7f5','#0d6f9c'],['#ffc22e','#a96d00'],['#ff4d73','#9c1c3d'],['#3fdc74','#17813d'],['#a873ff','#5c32ab'],['#ff8b3d','#a84808']];
+const SHAPES=['#','##','###','#.|##','##|##','####','###|.#.','#.|#.|##','##.|.##','#####','###|###','#..|#..|###','.#.|###|.#.','###|###|###']
+.map(s=>s.split('|').flatMap((l,r)=>[...l].flatMap((ch,c)=>ch=='#'?[[r,c]]:[])));
+let save={stars:{},mute:false,cur:0};
+try{Object.assign(save,JSON.parse(localStorage.getItem('bp3d100'))||{})}catch(e){}
+let TOTAL=700;const WORLDS=[['Sapphire','#2f6bd8','#1b2a78'],['Emerald','#1f9d72','#0c4a45'],['Amethyst','#8a4fd8','#3b1b72'],['Ruby','#c9406a','#601743'],['Sunset','#e07a35','#6e2a3f'],['Ocean','#1798b8','#0d3d66'],['Royal','#a98624','#3d2a5e']];
+const world=n=>(n-1)/100|0,need=n=>n<=100?3+(n/8|0):8+(n*5)%8;
+let hammers,mixes,armed,combo;
+function banner(t){const b=$('banner');b.textContent=t;b.className='';void b.offsetWidth;b.className='show'}
+const persist=()=>{try{localStorage.setItem('bp3d100',JSON.stringify(save))}catch(e){}};
+let lv,grid,pieces,sel=-1,score,left,moves,busy,drag,ac;
+const cells=[...Array(64)].map((_,i)=>{const d=document.createElement('div');d.dataset.i=i;$('board').appendChild(d);return d});
+function beep(f,t=.09){if(save.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+const rand=n=>Math.random()*n|0;
+function seeded(s){return()=>(s=(s*48271)%2147483647)/2147483647}
+function newPiece(){const max=lv<8?7:lv<20?10:lv<45?12:14;let s=SHAPES[rand(max)];for(let k=rand(4);k--;)s=rotate(s);return{s,c:rand(6)}}
+function rotate(s){const h=Math.max(...s.map(p=>p[0]));return s.map(([r,c])=>[c,h-r])}
+const dims=s=>[Math.max(...s.map(p=>p[0]))+1,Math.max(...s.map(p=>p[1]))+1];
+const fits=(s,r,c)=>s.every(([y,x])=>r+y>=0&&c+x>=0&&r+y<N&&c+x<N&&!grid[r+y][c+x]);
+function anchor(s,i){const[h,w]=dims(s),cl=(v,m)=>Math.max(0,Math.min(m,v));return[cl((i/N|0)-((h-1)>>1),N-h),cl(i%N-((w-1)>>1),N-w)]}
+function start(n){
+ $('modal').innerHTML='';
+ drag=null;drop();
+ lv=n;score=moves=0;sel=-1;busy=false;left=need(n);hammers=GM.toolUsed(n,'hammer')?0:1;mixes=GM.toolUsed(n,'shuffle')?0:1;armed=false;combo=0;
+ const W=WORLDS[world(n)];if(document.body){document.body.style.setProperty('--w1',W[1]);document.body.style.setProperty('--w2',W[2])}
+ grid=[...Array(N)].map(()=>Array(N).fill(null));
+ const rnd=seeded(n*7919),gems=n<3?0:Math.min(14,2+(n/7|0)),stones=Math.min(16,n/5|0),ice=n<30?0:Math.min(8,(n-20)/10|0);
+ let todo=gems+stones,made=0;
+ for(let t=0;todo&&t<900;t++){const r=2+(rnd()*6|0),c=rnd()*8|0;
+  if(grid[r][c]||grid[r].filter(Boolean).length>4||grid.filter(x=>x[c]).length>4)continue;
+  grid[r][c]={c:rnd()*6|0,gem:made<gems,ice:made>=gems&&made<gems+ice};made++;todo--}
+ pieces=[newPiece(),newPiece(),newPiece()];
+ banner(n%100==1?T('world',{w:W[0]}):T('lvl')+' '+n);
+ $('over').style.display='none';draw();
+ say(n==1?T('m1'):n==3?T('m3'):ice&&n<34?T('mIce'):T('mGoal'));
+ if(!anyMove())pieces[0]={s:SHAPES[0],c:0},draw();
+ save.cur=n;persist();
+ if(GM.st.locked.has(n)){busy=true;GM.lockedModal({level:n,onUnlock:()=>start(n),onLeave:()=>map()})}
+}
+function openLevel(n){const c=GM.canOpen(n);if(c==='bad')return false;if(c==='first'){GM.toast(T('first'));return false}if(c==='daily'){GM.dailyModal(()=>map());return false}start(n);return true}
+function freshPieces(){for(let k=0;k<80;k++){const p=[newPiece(),newPiece(),newPiece()],old=pieces;pieces=p;const ok=anyMove();pieces=old;if(ok)return p}return[{s:SHAPES[0],c:0},newPiece(),newPiece()]}
+const AD=' <span class="gm-adb">AD</span>';
+function labels(){$('map').textContent='☰ '+T('levels');$('g1').textContent=T('lines');$('g2').textContent=T('gemsL');$('g3').textContent=T('score');$('rot').textContent='↻ '+T('rotate');$('hint').innerHTML='💡 '+T('hint')+AD;$('ham').innerHTML='🔨 '+T('hammer')+AD;$('mix').innerHTML='🔀 '+T('shuffle')+AD;$('re').textContent='⟲ '+T('restart');const s=GM.st;$('dly').textContent=s.ready?T('today')+' '+(s.dailyMax-s.dailyLeft)+'/'+s.dailyMax:''}
+const gemCount=()=>grid.flat().filter(v=>v&&v.gem).length;
+const say=t=>$('msg').textContent=t;
+function paint(el,v,extra=''){el.className='cell'+((+el.dataset.i+(el.dataset.i>>3))%2?' alt':'')+(v?' on':'')+(v&&v.gem?' gem':'')+(v&&v.ice?' ice':'')+extra;if(v){el.style.setProperty('--c',COL[v.c][0]);el.style.setProperty('--d',COL[v.c][1])}}
+function drawBoard(){cells.forEach((el,i)=>paint(el,grid[i/N|0][i%N]))}
+function draw(){
+ drawBoard();$('title').textContent=T('blk',{n:lv,t:TOTAL});$('gl').textContent=Math.max(0,left);$('gg').textContent=gemCount();$('sc').textContent=score;$('snd').textContent=save.mute?'🔇':'🔊';
+ labels();$('ham').className=armed?'armed':'';$('ham').disabled=!hammers&&!armed;$('mix').disabled=!mixes;$('hint').disabled=GM.toolUsed(lv,'hint');
+ $('tray').innerHTML='';
+ pieces.forEach((p,i)=>{const d=document.createElement('div');d.className='slot'+(i==sel?' sel':'');
+  if(p){const[h,w]=dims(p.s),m=document.createElement('div');m.className='mini';const u=Math.min(17,Math.floor(56/Math.max(h,w)));m.style.gridTemplateColumns=`repeat(${w},${u}px)`;m.style.gridAutoRows=u+'px';m.style.transform='none';
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const e=document.createElement('i');if(p.s.some(q=>q[0]==r&&q[1]==c)){e.className='on';e.style.setProperty('--c',COL[p.c][0]);e.style.setProperty('--d',COL[p.c][1])}m.appendChild(e)}
+   d.appendChild(m);d.onpointerdown=ev=>{if(busy)return;ev.preventDefault();sel=i;drag={x:ev.clientX,y:ev.clientY,moved:false,at:-1,touch:ev.pointerType!='mouse',slot:d};[...$('tray').children].forEach(e=>e.classList.toggle('sel',e===d))}}
+  $('tray').appendChild(d)})}
+function cellAt(x,y){let best=-1,d=cells[0].getBoundingClientRect().width*.8;cells.forEach((e,i)=>{const r=e.getBoundingClientRect(),q=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(q<d){d=q;best=i}});return best}
+function lift(e){const p=pieces[sel],[h,w]=dims(p.s),f=$('fly'),z=cells[0].getBoundingClientRect().width,step=z;
+ f.style.display='grid';f.style.gridTemplateColumns=`repeat(${w},${z}px)`;f.style.gridAutoRows=z+'px';f.innerHTML='';
+ for(let r=0;r<h;r++)for(let c=0;c<w;c++){const b=document.createElement('i');if(p.s.some(q=>q[0]==r&&q[1]==c)){b.className='on';b.style.setProperty('--c',COL[p.c][0]);b.style.setProperty('--d',COL[p.c][1])}f.appendChild(b)}
+ const x=e.clientX-w*step/2,y=drag.touch?e.clientY-h*step-35:e.clientY-h*step/2;
+ f.style.transform=`translate(${x}px,${y}px)`;drag.slot.classList.add('lift');
+ return cellAt(x+((w-1)>>1)*step+z/2,y+((h-1)>>1)*step+z/2)}
+const drop=()=>{$('fly').style.display='none';[...$('tray').children].forEach(e=>e.classList.remove('lift'))};
+function preview(i){drawBoard();if(i<0||sel<0||!pieces[sel])return;const p=pieces[sel],[r,c]=anchor(p.s,i);if(!fits(p.s,r,c))return;p.s.forEach(([y,x])=>{const el=cells[(r+y)*N+c+x];el.classList.add('ghost');el.style.setProperty('--c',COL[p.c][0])})}
+addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true;if(drag.moved){drag.at=lift(e);preview(drag.at)}});
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;drop();if(d.moved){if(d.at>=0)place(d.at);else drawBoard()}});
+addEventListener('pointercancel',()=>{drag=null;drop();drawBoard()});
+cells.forEach((el,i)=>el.onclick=()=>place(i));
+function place(i){
+ if(busy)return;
+ if(armed){const v=grid[i/N|0][i%N];if(!v)return say(T('mBreak'));grid[i/N|0][i%N]=null;hammers--;armed=false;beep(200,.2);draw();return check()}
+ if(sel<0||!pieces[sel])return say(T('mChoose'));
+ const p=pieces[sel],[r,c]=anchor(p.s,i);if(!fits(p.s,r,c)){drawBoard();beep(130);return say(T('mFit'))}
+ p.s.forEach(([y,x])=>grid[r+y][c+x]={c:p.c});pieces[sel]=null;sel=-1;moves++;score+=p.s.length*10;beep(330);
+ const hit=new Set;let lines=0;
+ for(let a=0;a<N;a++){if(grid[a].every(Boolean)){lines++;for(let b=0;b<N;b++)hit.add(a*N+b)}if(grid.every(x=>x[a])){lines++;for(let b=0;b<N;b++)hit.add(b*N+a)}}
+ if(pieces.every(x=>!x))pieces=[newPiece(),newPiece(),newPiece()];
+ draw();if(!lines){combo=0;return check()}
+ combo++;score+=(combo-1)*50;if(combo>1||lines>1)banner(combo>1?T('combo',{n:combo}):T('great'));
+ busy=true;left-=lines;score+=lines*lines*100;beep(660,.3);say(lines>1?T('lines2',{n:lines}):T('lineClr'));
+ hit.forEach(k=>cells[k].classList.add(grid[k/N|0][k%N].ice?'clearing':'pop'));
+ hit.forEach(k=>{const r=cells[k].getBoundingClientRect(),col=COL[grid[k/N|0][k%N].c][0];for(let j=0;j<4;j++){const b=document.createElement('span');b.className='bit';b.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${col};--x:${rand(140)-70}px;--y:${rand(160)-90}px`;document.body.appendChild(b);setTimeout(()=>b.remove(),750)}});
+ const level=lv,g=grid;
+ setTimeout(()=>{if(g!==grid||level!=lv)return;hit.forEach(k=>{const v=grid[k/N|0][k%N];if(v.ice)v.ice=false;else grid[k/N|0][k%N]=null});busy=false;draw();check()},450)}
+const turns=s=>{const a=[s];for(let k=0;k<3;k++)a.push(rotate(a[k]));return a};
+function findMove(){for(let i=0;i<3;i++)if(pieces[i])for(const s of turns(pieces[i].s))for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return{i,s,r,c}}
+const anyMove=()=>!!findMove();
+function modal(html){$('modal').innerHTML='';$('modal').innerHTML=html;$('over').style.display='grid'}
+function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('modal').appendChild(b);return b}
+let fin={msg:'',canNext:false,retry:null},nextB=null,resB=null;
+function paintWin(){if(!$('rwd'))return;$('rwd').textContent=fin.msg;if(nextB)nextB.hidden=!fin.canNext;if(resB)resB.hidden=!fin.retry}
+function check(){
+ if(left<=0&&!gemCount()){busy=true;const n=need(lv),st=moves<=n*4+4?3:moves<=n*6+6?2:1,lvl=lv;
+  save.stars[lv]=Math.max(st,save.stars[lv]||0);persist();beep(880,.5);
+  fin={msg:'',canNext:false,retry:null};
+  GM.settle(lvl,(m,o)=>{fin.msg=m;fin.canNext=!!o.canNext;fin.retry=o.retry||null;paintWin()});
+  modal(`<h2>${T('winT',{n:lv})}</h2><p style="font-size:34px;margin:6px;color:#ffe071">${'★'.repeat(st)+'☆'.repeat(3-st)}</p><p>${T('res',{s:score,m:moves})}</p><p id="rwd" style="color:#ffe071;min-height:1.3em"></p>`);
+  nextB=button(T('next'),()=>openLevel(lvl+1));nextB.hidden=true;
+  resB=button(T('retry'),()=>{if(fin.retry)fin.retry()});resB.hidden=true;
+  button(T('restart'),()=>start(lvl));button(T('levels'),()=>map());paintWin()}
+ else if(!anyMove()){if(hammers||mixes)return say(T('mNoSpace'));busy=true;beep(100,.5);
+  GM.fail({level:lv,title:T('noSpaceT'),text:T('noSpaceD'),onContinue:()=>{pieces=freshPieces();sel=-1;busy=false;draw()},onLeave:()=>map()})}}
+function map(w){
+ if(typeof w!='number')w=world(lv);
+ const st=GM.st,total=Object.values(save.stars).reduce((a,b)=>a+b,0);
+ modal(`<h2>${WORLDS[w][0]}</h2><p>★ ${total} / ${TOTAL*3}</p><div class="tabs" id="tabs"></div><div class="levels" id="lvls"></div>`);
+ WORLDS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.className=i==w?'cur':'';b.onclick=()=>map(i);$('tabs').appendChild(b)});
+ for(let n=w*100+1;n<=Math.min(w*100+100,TOTAL);n++){const b=document.createElement('button'),lk=st.locked.has(n),far=n>st.cleared+1,stop=n===st.cleared+1&&st.dailyLeft<=0&&!lk;
+  b.innerHTML=(lk||far?'🔒':stop?'⏳':'')+n+'<small>'+'★'.repeat(save.stars[n]||0)+'</small>';if(lk)b.className='lk';else if(far||stop)b.className='x';b.onclick=()=>openLevel(n);$('lvls').appendChild(b)}
+ button(T('close'),()=>{$('over').style.display='none';$('modal').innerHTML=''})}
+$('map').onclick=()=>map();
+$('ham').onclick=async()=>{if(busy)return;if(armed){say(T('mHam'));return}if(!hammers)return;
+ busy=true;const ok=await GM.toolAsk(lv,'hammer');busy=false;if(!ok)return;armed=true;sel=-1;draw();say(T('mHam'))};
+$('mix').onclick=async()=>{if(busy||!mixes)return;busy=true;const ok=await GM.toolAsk(lv,'shuffle');busy=false;if(!ok)return;
+ mixes--;sel=-1;armed=false;pieces=freshPieces();beep(500,.15);draw();say(T('mNew'));check()};
+$('re').onclick=()=>start(lv);
+$('snd').onclick=()=>{save.mute=!save.mute;persist();$('snd').textContent=save.mute?'🔇':'🔊'};
+$('rot').onclick=()=>{if(busy)return;if(sel<0||!pieces[sel])return say(T('mChoose'));pieces[sel].s=rotate(pieces[sel].s);draw()};
+$('hint').onclick=async()=>{if(busy||!findMove())return;busy=true;const ok=await GM.toolAsk(lv,'hint');busy=false;if(!ok)return;
+ const m=findMove();if(!m)return;sel=m.i;pieces[sel].s=m.s;draw();m.s.forEach(([y,x])=>cells[(m.r+y)*N+m.c+x].classList.add('hint'));say(T('mHint'))};
+async function boot(){if(!await GM.hello()){GM.initFailModal(boot);return}TOTAL=GM.st.max;start(GM.pickStart(save.cur))}
+boot();
+
+</script></body></html>

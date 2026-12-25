@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Puzzle World Jigsaw</title>
+<meta name="claude:search" content="A jigsaw puzzle game with interlocking 3D-style pieces. Drag pieces from the tray onto the board, pick a scene or your own photo, and earn coins. Progress is saved in the browser.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:#17324d;color:#fff8ea;font:600 14px system-ui,sans-serif;display:flex;flex-direction:column}
+header,nav{display:flex;gap:8px;align-items:center;padding:10px;flex-wrap:wrap;justify-content:center}
+header b{font:800 20px Georgia,serif;margin-right:auto}
+button,select,label{font:inherit;color:#3b2410;background:linear-gradient(#ffe7b0,#eeb65c);border:0;border-radius:12px;padding:9px 12px;box-shadow:0 4px 0 #9b672b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #9b672b}
+input{position:absolute;opacity:0;width:1px}
+label:focus-within{outline:3px solid #fff}
+canvas{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+#win{position:fixed;inset:0;background:#0b1b2bcc;display:none;place-items:center;text-align:center}
+#win div{background:#fff3d8;color:#3b2410;padding:28px;border-radius:24px;width:min(320px,90%)}
+#win h2{font:800 28px Georgia,serif}
+#win p{margin:10px 0 18px}
+#levels{position:fixed;inset:0;background:#10233a;display:none;overflow:auto;padding:14px;z-index:2}
+#levels.on{display:block}
+#levels{overscroll-behavior:contain;touch-action:pan-y}
+#grid span{display:block;font-size:11px}
+#close{z-index:1}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+#grid button{padding:5px;touch-action:pan-y;content-visibility:auto;contain-intrinsic-size:auto 120px}
+#grid button:active{transform:none}
+#grid canvas{width:100%;aspect-ratio:1;border-radius:8px}
+#grid button:disabled{opacity:.45}
+#album{position:fixed;inset:0;background:#10233a;display:none;overflow:auto;padding:14px;z-index:2;text-align:center}
+#album.on{display:block}
+#album p{margin:14px 0}
+#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-bottom:16px}
+#photos img{width:100%;display:block;border-radius:10px;border:4px solid transparent}
+#photos img.sel{border-color:#ffd23f}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+#count{position:static;opacity:1;width:90px;font:inherit;font-size:18px;padding:8px;border-radius:10px;border:0;text-align:center}
+#drop{background:#d8d2c6}
+:root{--gm-card:#fff3d8;--gm-fg:#3b2410;--gm-bd:#c58a3a;--gm-btn:#8a5a2b;--gm-ac:#9b4a12;--gm-pri:#eeb65c;--gm-prifg:#3b2410}
+[hidden]{display:none!important}
+#dly{font-size:12px;opacity:.8}
+#ld{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#10233acc;font:800 18px system-ui,sans-serif}
+#ld[hidden]{display:none!important}
+#grid .x{opacity:.5}#grid .lk{outline:2px solid #ff4d6d}
+#rwd{font-weight:800}
+.gm-adb{margin-inline-start:6px}
+</style>
+</head>
+<body>
+<header><b id="ttl"></b><span id="dly"></span><span id="hud"></span></header>
+<nav>
+<button id="open"></button>
+<button id="mine"></button>
+</nav>
+<canvas id="c" aria-label="Puzzle board"></canvas>
+<nav><button id="hint"></button><button id="ghost"></button><button id="bg"></button><button id="new"></button></nav>
+<div id="levels"><button id="close"></button><div id="grid"></div></div>
+<div id="album"><button id="shut"></button>
+<label><span id="addT"></span><input id="file" type="file" accept="image/*" multiple></label>
+<p id="note" role="status"></p>
+<div id="photos"></div>
+<div class="row"><button data-n="16">16</button><button data-n="36">36</button><button data-n="64">64</button><button data-n="100">100</button></div>
+<div class="row"><span id="typeT"></span> <input id="count" type="number" inputmode="numeric" min="4" max="150" value="36"></div>
+<p id="fit"></p>
+<div class="row"><button id="go"></button><button id="drop"></button></div></div>
+<div id="win"><div><h2 id="doneT"></h2><p id="msg"></p><p id="rwd"></p><button id="next" hidden></button> <button id="retry" hidden></button></div></div>
+<div id="ld" hidden></div>
+<script src="common.js"></script>
+<script>
+const JI={
+en:{ttl:'Puzzle World',nLevels:'{n} levels',album:'My album',guide:'Guide picture',table:'Table colour',back:'Back to puzzle',addPh:'Add photos',pick:'Choose a photo, then the number of pieces.',typeN:'Or type a number',fit:'Your puzzle: {n} pieces ({c} across, {r} down)',go:'Start puzzle',drop:'Remove photo',done:'Puzzle complete!',mine:'My photo',pcs:'pcs',pts:'points',winTxt:'{st} {nm}. {m} moves, {s} seconds. +{g} points.',stFull:'Storage is full. New photos will be lost when you close the page.',stExtra:'The album holds {n} photos. Remove one to add more.',stBad:'Some files could not be opened. Try JPG or PNG.',stAdd:'Photos added.',photoAlt:'Photo {n}',load:'Loading puzzle…',noLoose:'No loose pieces left',ownNote:'Own photos give no reward.'},
+bn:{ttl:'পাজল ওয়ার্ল্ড',nLevels:'{n}টি লেভেল',album:'আমার অ্যালবাম',guide:'গাইড ছবি',table:'টেবিলের রং',back:'পাজলে ফিরুন',addPh:'ছবি যোগ করুন',pick:'একটি ছবি বাছুন, তারপর টুকরোর সংখ্যা।',typeN:'অথবা সংখ্যা লিখুন',fit:'আপনার পাজল: {n}টি টুকরো (আড়াআড়ি {c}, লম্বালম্বি {r})',go:'পাজল শুরু',drop:'ছবি মুছুন',done:'পাজল সম্পূর্ণ!',mine:'আমার ছবি',pcs:'টুকরো',pts:'পয়েন্ট',winTxt:'{st} {nm}। {m}টি চাল, {s} সেকেন্ড। +{g} পয়েন্ট।',stFull:'স্টোরেজ ভরে গেছে। পেজ বন্ধ করলে নতুন ছবি হারিয়ে যাবে।',stExtra:'অ্যালবামে {n}টি ছবি রাখা যায়। আরও যোগ করতে একটি মুছুন।',stBad:'কিছু ফাইল খোলা যায়নি। JPG বা PNG দিন।',stAdd:'ছবি যোগ হয়েছে।',photoAlt:'ছবি {n}',load:'পাজল লোড হচ্ছে…',noLoose:'আর কোনো খোলা টুকরো নেই',ownNote:'নিজের ছবিতে কোনো রিওয়ার্ড নেই।'},
+hi:{ttl:'पज़ल वर्ल्ड',nLevels:'{n} लेवल',album:'मेरा एल्बम',guide:'गाइड तस्वीर',table:'टेबल का रंग',back:'पज़ल पर लौटें',addPh:'फ़ोटो जोड़ें',pick:'एक फ़ोटो चुनें, फिर टुकड़ों की संख्या।',typeN:'या संख्या लिखें',fit:'आपका पज़ल: {n} टुकड़े ({c} आड़े, {r} खड़े)',go:'पज़ल शुरू करें',drop:'फ़ोटो हटाएँ',done:'पज़ल पूरा!',mine:'मेरी फ़ोटो',pcs:'टुकड़े',pts:'पॉइंट',winTxt:'{st} {nm}। {m} चालें, {s} सेकंड। +{g} पॉइंट।',stFull:'स्टोरेज भर गया है। पेज बंद करने पर नई फ़ोटो खो जाएँगी।',stExtra:'एल्बम में {n} फ़ोटो आती हैं। और जोड़ने के लिए एक हटाएँ।',stBad:'कुछ फ़ाइलें नहीं खुलीं। JPG या PNG आज़माएँ।',stAdd:'फ़ोटो जुड़ गईं।',photoAlt:'फ़ोटो {n}',load:'पज़ल लोड हो रहा है…',noLoose:'कोई खुला टुकड़ा नहीं बचा',ownNote:'अपनी फ़ोटो पर कोई इनाम नहीं मिलता।'},
+ur:{ttl:'پزل ورلڈ',nLevels:'{n} لیول',album:'میرا البم',guide:'گائیڈ تصویر',table:'میز کا رنگ',back:'پزل پر واپس',addPh:'تصاویر شامل کریں',pick:'ایک تصویر چنیں، پھر ٹکڑوں کی تعداد۔',typeN:'یا نمبر لکھیں',fit:'آپ کا پزل: {n} ٹکڑے ({c} افقی، {r} عمودی)',go:'پزل شروع کریں',drop:'تصویر ہٹائیں',done:'پزل مکمل!',mine:'میری تصویر',pcs:'ٹکڑے',pts:'پوائنٹس',winTxt:'{st} {nm}۔ {m} چالیں، {s} سیکنڈ۔ +{g} پوائنٹس۔',stFull:'اسٹوریج بھر گیا ہے۔ صفحہ بند کرنے پر نئی تصاویر ضائع ہو جائیں گی۔',stExtra:'البم میں {n} تصاویر آتی ہیں۔ مزید کے لیے ایک ہٹائیں۔',stBad:'کچھ فائلیں نہیں کھلیں۔ JPG یا PNG آزمائیں۔',stAdd:'تصاویر شامل ہو گئیں۔',photoAlt:'تصویر {n}',load:'پزل لوڈ ہو رہا ہے…',noLoose:'کوئی کھلا ٹکڑا باقی نہیں',ownNote:'اپنی تصویر پر کوئی انعام نہیں ملتا۔'},
+ar:{ttl:'عالم الأحجية',nLevels:'{n} مستوى',album:'ألبومي',guide:'صورة الدليل',table:'لون الطاولة',back:'العودة إلى الأحجية',addPh:'إضافة صور',pick:'اختر صورة ثم عدد القطع.',typeN:'أو اكتب رقمًا',fit:'أحجيتك: {n} قطعة ({c} أفقيًا، {r} عموديًا)',go:'ابدأ الأحجية',drop:'حذف الصورة',done:'اكتملت الأحجية!',mine:'صورتي',pcs:'قطعة',pts:'نقطة',winTxt:'{st} {nm}. {m} حركة، {s} ثانية. +{g} نقطة.',stFull:'التخزين ممتلئ. ستضيع الصور الجديدة عند إغلاق الصفحة.',stExtra:'يتسع الألبوم لـ {n} صورة. احذف واحدة لإضافة المزيد.',stBad:'تعذر فتح بعض الملفات. جرّب JPG أو PNG.',stAdd:'تمت إضافة الصور.',photoAlt:'صورة {n}',load:'جارٍ تحميل الأحجية…',noLoose:'لا توجد قطع حرة متبقية',ownNote:'الصور الخاصة لا تمنح مكافأة.'},
+fr:{ttl:'Puzzle World',nLevels:'{n} niveaux',album:'Mon album',guide:'Image guide',table:'Couleur de table',back:'Retour au puzzle',addPh:'Ajouter des photos',pick:'Choisissez une photo, puis le nombre de pièces.',typeN:'Ou saisissez un nombre',fit:'Votre puzzle : {n} pièces ({c} en largeur, {r} en hauteur)',go:'Lancer le puzzle',drop:'Retirer la photo',done:'Puzzle terminé !',mine:'Ma photo',pcs:'pièces',pts:'points',winTxt:'{st} {nm}. {m} coups, {s} secondes. +{g} points.',stFull:'Stockage plein. Les nouvelles photos seront perdues à la fermeture de la page.',stExtra:'L’album contient {n} photos. Retirez-en une pour en ajouter.',stBad:'Certains fichiers n’ont pas pu être ouverts. Essayez JPG ou PNG.',stAdd:'Photos ajoutées.',photoAlt:'Photo {n}',load:'Chargement du puzzle…',noLoose:'Plus de pièces libres',ownNote:'Les photos perso ne rapportent rien.'},
+es:{ttl:'Puzzle World',nLevels:'{n} niveles',album:'Mi álbum',guide:'Imagen guía',table:'Color de mesa',back:'Volver al puzzle',addPh:'Añadir fotos',pick:'Elige una foto y luego el número de piezas.',typeN:'O escribe un número',fit:'Tu puzzle: {n} piezas ({c} de ancho, {r} de alto)',go:'Empezar puzzle',drop:'Quitar foto',done:'¡Puzzle completo!',mine:'Mi foto',pcs:'piezas',pts:'puntos',winTxt:'{st} {nm}. {m} movimientos, {s} segundos. +{g} puntos.',stFull:'Almacenamiento lleno. Las fotos nuevas se perderán al cerrar la página.',stExtra:'El álbum guarda {n} fotos. Quita una para añadir más.',stBad:'No se pudieron abrir algunos archivos. Prueba JPG o PNG.',stAdd:'Fotos añadidas.',photoAlt:'Foto {n}',load:'Cargando puzzle…',noLoose:'No quedan piezas sueltas',ownNote:'Las fotos propias no dan recompensa.'},
+id:{ttl:'Puzzle World',nLevels:'{n} level',album:'Album saya',guide:'Gambar panduan',table:'Warna meja',back:'Kembali ke puzzle',addPh:'Tambah foto',pick:'Pilih foto, lalu jumlah kepingan.',typeN:'Atau ketik angka',fit:'Puzzle Anda: {n} keping ({c} mendatar, {r} menurun)',go:'Mulai puzzle',drop:'Hapus foto',done:'Puzzle selesai!',mine:'Foto saya',pcs:'keping',pts:'poin',winTxt:'{st} {nm}. {m} langkah, {s} detik. +{g} poin.',stFull:'Penyimpanan penuh. Foto baru akan hilang saat halaman ditutup.',stExtra:'Album memuat {n} foto. Hapus satu untuk menambah.',stBad:'Beberapa file tidak bisa dibuka. Coba JPG atau PNG.',stAdd:'Foto ditambahkan.',photoAlt:'Foto {n}',load:'Memuat puzzle…',noLoose:'Tidak ada kepingan lepas lagi',ownNote:'Foto sendiri tidak memberi hadiah.'},
+tr:{ttl:'Puzzle World',nLevels:'{n} seviye',album:'Albümüm',guide:'Rehber resim',table:'Masa rengi',back:'Yapboza dön',addPh:'Fotoğraf ekle',pick:'Bir fotoğraf seçin, sonra parça sayısını.',typeN:'Ya da bir sayı yazın',fit:'Yapbozunuz: {n} parça ({c} yatay, {r} dikey)',go:'Yapbozu başlat',drop:'Fotoğrafı kaldır',done:'Yapboz tamamlandı!',mine:'Fotoğrafım',pcs:'parça',pts:'puan',winTxt:'{st} {nm}. {m} hamle, {s} saniye. +{g} puan.',stFull:'Depolama dolu. Yeni fotoğraflar sayfa kapanınca kaybolur.',stExtra:'Albüm {n} fotoğraf alır. Eklemek için birini kaldırın.',stBad:'Bazı dosyalar açılamadı. JPG veya PNG deneyin.',stAdd:'Fotoğraflar eklendi.',photoAlt:'Fotoğraf {n}',load:'Yapboz yükleniyor…',noLoose:'Boşta parça kalmadı',ownNote:'Kendi fotoğraflarınız ödül vermez.'},
+pt:{ttl:'Puzzle World',nLevels:'{n} níveis',album:'Meu álbum',guide:'Imagem guia',table:'Cor da mesa',back:'Voltar ao puzzle',addPh:'Adicionar fotos',pick:'Escolha uma foto e depois o número de peças.',typeN:'Ou digite um número',fit:'Seu puzzle: {n} peças ({c} na largura, {r} na altura)',go:'Iniciar puzzle',drop:'Remover foto',done:'Puzzle completo!',mine:'Minha foto',pcs:'peças',pts:'pontos',winTxt:'{st} {nm}. {m} jogadas, {s} segundos. +{g} pontos.',stFull:'Armazenamento cheio. Fotos novas serão perdidas ao fechar a página.',stExtra:'O álbum guarda {n} fotos. Remova uma para adicionar mais.',stBad:'Não foi possível abrir alguns arquivos. Tente JPG ou PNG.',stAdd:'Fotos adicionadas.',photoAlt:'Foto {n}',load:'Carregando puzzle…',noLoose:'Não restam peças soltas',ownNote:'Fotos próprias não dão recompensa.'}
+};
+GM.init('jigsaw',600,JI);const T=GM.t;
+const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d'),S=900,KEY='gm-jigsaw-v1';
+const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const TABLES=['#7a4b2b','#2f5d4c','#2f4770','#4a3b52'].map(col=>{const c=make(400,400),x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,400,400);for(let i=0;i<420;i++){x.fillStyle=i%2?'#ffffff0d':'#00000018';x.fillRect(Math.random()*400,Math.random()*400,40+Math.random()*200,1+Math.random()*3)}for(let a=0;a<400;a+=100){x.fillStyle='#0005';x.fillRect(0,a,400,2)}return c});
+let stars={};
+let G,img,sprites,W,H,B,bx,by,drag=null,hintId=-1,coins=0,audio;
+
+const THEMES=['Snow peaks','Island bay','Pine valley','Red canyon','Winter lake'];
+const TIMES=[['#2d6cb5','#c3dcee','#fff6dd','Noon'],['#3b3470','#f4a06a','#ffc36b','Sunset'],['#5f7fb0','#f3cfc4','#ffe4b8','Dawn'],['#0a1230','#3a4f7d','#cfdcff','Night']];
+const KINDS=['','Cat','Tiger','Lion','Elephant','Taj Mahal','Pyramids','Eiffel Tower','Mount Fuji'];
+const nameOf=k=>document.documentElement.lang==='en'?`${KINDS[k%9]||THEMES[k%5]}, ${TIMES[(k/5|0)%4][3].toLowerCase()}`:T('lvl')+' '+(k+1);
+const GRIDS=[[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,7],[7,7],[7,8],[8,8],[8,9],[9,9],[9,10],[10,10]];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function land3d(k,R){
+ const Q=S/R;
+ const small=make(R,R),sc=small.getContext('2d'),I=sc.createImageData(R,R),D=I.data,th=k%5,t=(k/5|0)%4;
+ const[top,low,sun]=TIMES[t].slice(0,3).map(rgb),night=t==3;
+ const hash=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(k+1,1442695041);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+ const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,p=u*u*(3-2*u),q=v*v*(3-2*v),A=hash(i,j),B=hash(i+1,j),C=hash(i,j+1),E=hash(i+1,j+1);return A+(B-A)*p+(C-A)*q+(A-B-C+E)*p*q};
+ const fbm=(a,b,o)=>{let s=0,m=.5;for(let i=0;i<o;i++){s+=m*noise(a,b);a*=2.03;b*=2.03;m*=.5}return s};
+ const amp=[150,90,85,120,130][th],sea=[.44,.55,.36,.3,.48][th];
+ const land=(a,z)=>{let n=fbm(a/110,z/110,6);if(th==3){const q=n*7;n=(Math.floor(q)+Math.min(1,(q%1)*3))/7}const valley=Math.min(1,.25+Math.abs(a)/(z*.5+50));return(n-sea)*amp*(th==1?1.4:valley*2.2)};
+ const sx=150+hash(1,2)*600,sy=110+hash(3,4)*170,hz=390+hash(5,6)*80,water=new Uint8Array(R*R),side=sx<450?-1:1;
+ for(let py=0;py<R;py++)for(let px=0;px<R;px++){const y=py*Q,i=px*Q;
+  let col=mix(top,low,Math.min(1,y/hz));
+  const cl=fbm(i/170,y/55,5)-.47;if(cl>0)col=mix(col,night?[70,80,120]:mix(sun,[255,255,255],.5),Math.min(.9,cl*3));
+  if(night&&hash(i,y)>.998)col=[255,255,255];
+  const d=Math.hypot(i-sx,y-sy);col=mix(col,sun,d<30?1:Math.exp(-(d-30)/70)*.7);
+  D.set([...col,255],(py*R+px)*4);
+ }
+ const haze=mix(low,sun,.2),F=520,cam=Math.max(land(0,8),0)+34;
+ for(let px=0;px<R;px++){const i=px*Q;
+  let floor=R;
+  for(let z=18,dz=.35;z<700&&floor>0;z+=dz,dz*=1.011){
+   const a=(i-450)/F*z;let h=land(a,z),tree=0;const wet=h<=0;if(wet)h=0;
+   if(th!=3&&h>0&&h<34&&noise(a/45,z/45)>(th==2?.38:.52)){const g=5,u=Math.floor(a/g),v=Math.floor(z/g),d=Math.hypot(a/g-u-.3-hash(u,v)*.4,z/g-v-.5);if(d<.45){tree=(1-d/.45)*(7+hash(v,u)*7);h+=tree}}
+   const y=Math.max(0,Math.round((hz+(cam-h)*F/z)/Q));if(y>=floor)continue;
+   const e=1+z/300,slope=wet?0:(h-tree-land(a+e*side,z))/e;
+   const g=noise(a*.9,z*.9);
+   let col=th==3?mix([150,70,45],[222,150,90],noise(h/5,.5)):h>44-th*3+g*14||th==4&&slope<.5&&!tree?[235,240,248]:slope>1.1?[112,100,92]:mix([52,92,42],[134,140,70],fbm(a/25,z/25,3));
+   if(!tree&&h<2.5&&th!=4)col=[196,170,126];
+   if(tree)col=th==4?[52,86,82]:[24+g*30,62+g*40,36];
+   if(th==2&&!tree&&!wet&&z<120&&hash(Math.floor(a*3),Math.floor(z*3))>.9)col=[[240,200,60],[220,90,120],[245,245,235]][Math.floor(g*3)];
+   const light=Math.max(.45,Math.min(1.45,.95+slope*.35+(g-.5)*.3))*(night?.45:1);
+   col=mix(col.map((v,n)=>v*light*(.7+sun[n]/850)),haze,Math.min(.92,(z/650)**1.4));
+   for(let p=y;p<floor;p++){D.set([...col,255],(p*R+px)*4);water[p*R+px]=wet?1:0}
+   floor=y;
+  }
+ }
+ for(let py=Math.ceil(hz/Q);py<R;py++)for(let px=0;px<R;px++)if(water[py*R+px]){
+  const y=py*Q,w=noise(px*Q/45,y/3.5)-.5,ry=Math.max(0,Math.min(R-1,Math.round((2*hz-y+w*14)/Q))),ri=Math.max(0,Math.min(R-1,Math.round(px+w*10/Q))),j=(ry*R+ri)*4,o=(py*R+px)*4,deep=Math.min(.65,.2+(y-hz)/700);
+  const col=mix([D[j],D[j+1],D[j+2]],night?[8,20,40]:[24,70,92],deep);D.set(col.map(v=>v+w*26),o);
+ }
+ sc.putImageData(I,0,0);const c=make(R,R),x=c.getContext('2d');x.drawImage(small,0,0);x.scale(R/S,R/S);
+ const v=x.createRadialGradient(450,450,330,450,450,660);v.addColorStop(0,'#0000');v.addColorStop(1,'#0007');x.fillStyle=v;x.fillRect(0,0,S,S);
+ return c;
+}
+function scene(k,R=S){
+ const c=land3d(k,R),x=c.getContext('2d'),t=k%9;if(!t)return c;
+ let seed=k*31+7;const r=(a=1,b=0)=>b+(seed=seed*16807%2147483647)/2147483647*(a-b);
+ const fill=(col,fn)=>{x.fillStyle=col;x.beginPath();fn();x.fill()};
+ const poly=(col,...p)=>fill(col,()=>p.forEach(q=>x.lineTo(...q)));
+ const oval=(a,b,w,h,col,o=0)=>fill(col,()=>x.ellipse(a,b,w,h,o,0,7));
+ const ball=(a,b,R,hi,lo)=>{const g=x.createRadialGradient(a-R*.3,b-R*.4,R*.1,a,b,R);g.addColorStop(0,hi);g.addColorStop(1,lo);return g};
+ const line=(col,w,a,b,c2,d,e,f)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(c2,d,e,f);x.stroke()};
+ const fur=(a,b,R,cols,n,len)=>{for(let i=0;i<n;i++){const q=r(7),d=Math.sqrt(r())*R,px=a+Math.cos(q)*d,py=b+Math.sin(q)*d;line(cols[i%cols.length],2,px,py,px,py,px+Math.cos(q)*len,py+Math.sin(q)*len)}};
+ const eyes=(y,dx,col,R)=>{for(const a of[450-dx,450+dx]){oval(a,y,R+5,R*.8+5,'#1c120b');oval(a,y,R,R*.8,ball(a,y,R,'#fff3b0',col));oval(a,y,R*.32,R*.7,'#0b0705');oval(a-R*.3,y-R*.3,R*.2,R*.2,'#fff')}};
+ const muzzle=(y,w)=>{oval(450-w*.55,y+40,w*.7,w*.55,'#fbf3e6');oval(450+w*.55,y+40,w*.7,w*.55,'#fbf3e6');poly('#c96a72',[415,y],[485,y],[450,y+38]);line('#3a2418',5,450,y+35,450,y+80,405,y+78);line('#3a2418',5,450,y+35,450,y+80,495,y+78);for(const d of[-1,1])for(let i=0;i<4;i++)line('#ffffffdd',2,450+d*50,y+30+i*12,450+d*170,y+i*15,450+d*270,y-10+i*40)};
+ const paint=v=>{
+ if(t<4){
+  const [hi,lo]=t==1?[['#d9d9df','#77798a'],['#ffc56e','#c46a1c'],['#fff4e2','#c9ad87'],['#8b8792','#34313c']][v%4]:t==2?['#ffb347','#c2540a']:['#f7cf78','#b87a2c'];
+  oval(450,900,270,260,ball(450,800,330,hi,lo));
+  if(t==3){fur(450,490,300,['#8a4b17','#a8641f','#5e300f','#c98a35'],5200,60)}
+  for(const d of[-1,1]){const a=450+d*180;if(t==1){poly(lo,[a-d*90,330],[a+d*50,150],[a+d*65,420]);poly('#e79aa0',[a-d*55,330],[a+d*35,200],[a+d*40,380])}else{oval(a,290,85,85,lo);oval(a,295,50,50,'#4a2a1c')}}
+  oval(450,500,245,225,ball(450,480,270,hi,lo));fur(450,500,225,[hi,lo,'#ffffff55'],2600,16);
+  if(t==2){for(const d of[-1,1])for(let i=0;i<4;i++)line('#24140c',20-i*2,450+d*238,400+i*70,450+d*170,390+i*70,450+d*125,430+i*62);for(let i=-1;i<2;i++)line('#24140c',18,450+i*55,285,450+i*40,330,450+i*22,385)}
+  eyes(450,95,t==1?['#3f9d4f','#2e86c1','#c98a12'][v%3]:'#c77f10',t==1?45:34);muzzle(545,t==1?70:95);
+ }else if(t==4){
+  const g=(a,b,R)=>ball(a,b,R,'#b7b4bd','#55525f');
+  oval(450,900,300,250,g(450,780,330));
+  for(const d of[-1,1]){oval(450+d*260,450,170,230,g(450+d*260,420,240),d*.2);oval(450+d*265,455,115,170,'#9a7f8c88',d*.2)}
+  oval(450,430,190,230,g(450,380,250));line(g(450,600,260),110,450,520,450,820,570,760);
+  for(let i=0;i<9;i++)line('#3c394655',4,405+i*2,540+i*27,450+i*3,555+i*27,500+i*4,535+i*27);
+  for(const d of[-1,1])line('#f7efd9',34,450+d*75,570,450+d*120,730,450+d*195,690);
+  eyes(420,105,'#6b4a2a',22);
+ }else if(t==5){
+  poly('#8fb8c4',[0,760],[900,760],[900,900],[0,900]);poly('#d8c3a5',[90,700],[810,700],[840,765],[60,765]);
+  const dome=(a,b,w)=>{fill(ball(a,b-w,w*1.7,'#ffffff','#c9bfd0'),()=>{x.moveTo(a-w,b);x.bezierCurveTo(a-w*1.5,b-w*1.3,a-w*.1,b-w*1.4,a,b-w*2);x.bezierCurveTo(a+w*.1,b-w*1.4,a+w*1.5,b-w*1.3,a+w,b)});line('#c99a3a',5,a,b-w*2,a,b-w*2,a,b-w*2.4)};
+  for(const a of[120,215,685,780]){poly('#efe8e4',[a-16,700],[a-10,370],[a+10,370],[a+16,700]);dome(a,370,18)}
+  poly('#f7f1ec',[260,700],[260,470],[640,470],[640,700]);dome(450,470,105);dome(310,470,40);dome(590,470,40);
+  for(const[a,w,h]of[[450,62,170],[320,34,75],[580,34,75]])for(const y of[0,h<100?105:999])if(y<200)fill('#6d5f78',()=>{x.moveTo(a-w,700-y);x.lineTo(a-w,700-y-h*.6);x.quadraticCurveTo(a-w,700-y-h*.85,a,700-y-h);x.quadraticCurveTo(a+w,700-y-h*.85,a+w,700-y-h*.6);x.lineTo(a+w,700-y)});
+ }else if(t==6){
+  poly('#d9a85c',[0,680],[900,650],[900,900],[0,900]);
+  for(const[a,w,h]of[[640,210,300],[330,300,430],[120,140,180]]){poly('#e8bd72',[a-w,760],[a,760-h],[a+w*.25,780]);poly('#a87438',[a,760-h],[a+w,740],[a+w*.25,780]);for(let i=1;i<14;i++)line('#7a522855',3,a-w*i/14,760-h+h*i/14,a,760-h+h*i/14,a+w*.25*i/14,760-h+(h+20)*i/14)}
+ }else if(t==7){
+  const P=y=>12+Math.pow((y-130)/670,2.2)*230;
+  for(const d of[-1,1])for(let y=130;y<800;y+=34){line('#4a3428',11,450+d*P(y),y,450+d*P(y+17),y+17,450+d*P(y+34),y+34);line('#6b4a36',4,450-P(y),y,450,y+17,450+P(y+34),y+34);line('#6b4a36',4,450+P(y),y,450,y+17,450-P(y+34),y+34)}
+  for(const y of[370,560])poly('#3d2b22',[440-P(y),y],[460+P(y),y],[460+P(y),y+24],[440-P(y),y+24]);line('#4a3428',7,450,60,450,100,450,135);
+ }else{
+  poly(ball(450,300,650,'#7d8fc0','#35406a'),[0,720],[340,230],[450,250],[560,225],[900,720]);
+  poly('#fff',[340,230],[450,250],[560,225],[660,375],[590,350],[545,430],[480,340],[420,420],[350,345],[250,365]);
+  for(const d of[60,840]){line('#4a2c24',30,d,900,d,650,d+(d<450?150:-150),560);for(let i=0;i<900;i++)oval(d+r(230,-230)+(d<450?70:-70),r(720,450),r(11,4),r(8,3),['#ffb7cf','#ff8fb3','#ffe3ec'][i%3],r(3))}
+ }
+ };
+ const V=(k/9|0),pose=V%4,put=(cx,size,flip,v)=>{x.save();x.translate(cx,900);x.scale(flip*size,size);x.translate(-450,-900);paint(v);x.restore()};
+ const flip=V%8<4?1:-1,shift=r(50,-50);
+ if(t<5){if(pose==0)put(450+shift,r(1,.9),flip,V);else if(pose==1){put(300,.68,1,V);put(660,.55,-1,V+1)}else if(pose==2)put(flip>0?330:570,r(.82,.7),flip,V);else{put(230,.48,1,V);put(680,.48,-1,V+2);put(450,.62,flip,V+1)}}
+ else put(450+shift*2,r(1.05,.75),t==8?1:flip,V);
+ return c;
+}
+function side(p,x0,y0,x1,y1,s){
+ const dx=x1-x0,dy=y1-y0,P=(t,o)=>[x0+dx*t+dy*o*s,y0+dy*t-dx*o*s];
+ if(s){p.lineTo(...P(.35,0));
+  p.bezierCurveTo(...P(.45,0),...P(.42,.06),...P(.39,.1));
+  p.bezierCurveTo(...P(.31,.23),...P(.41,.27),...P(.5,.27));
+  p.bezierCurveTo(...P(.59,.27),...P(.69,.23),...P(.61,.1));
+  p.bezierCurveTo(...P(.58,.06),...P(.55,0),...P(.65,0))}
+ p.lineTo(x1,y1);
+}
+function cut(){
+ const n=G.n,rows=G.m,oy=(S-S*rows/n)/2,s=S/n,m=Math.ceil(s*.32),z=s+m*2;
+ sprites=[];
+ for(let i=0;i<n*rows;i++){
+  const c=i%n,r=i/n|0,p=new Path2D();
+  p.moveTo(m,m);
+  side(p,m,m,m+s,m,r?-G.h[(r-1)*n+c]:0);
+  side(p,m+s,m,m+s,m+s,c<n-1?G.v[i]:0);
+  side(p,m+s,m+s,m,m+s,r<rows-1?G.h[i]:0);
+  side(p,m,m+s,m,m,c?-G.v[i-1]:0);
+  const face=make(z,z),f=face.getContext('2d');
+  f.clip(p);f.drawImage(img,m-c*s,m-r*s-oy);
+  for(const[o,col]of[[3,'#fffb'],[-3,'#0008']]){f.save();f.translate(o,o);f.strokeStyle=col;f.lineWidth=5;f.stroke(p);f.restore()}
+  const out=make(z,z+12),q=out.getContext('2d');
+  q.save();q.translate(0,7);q.shadowColor='#0009';q.shadowBlur=8;q.shadowOffsetY=3;q.fillStyle='#8a6238';q.fill(p);q.restore();
+  q.drawImage(face,0,0);
+  sprites.push({full:out,flat:face,path:p,m,s});
+ }
+}
+const shuffle=a=>{for(let i=a.length-1;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({G,coins,stars}))}catch(e){}}
+let runTok=0;
+const ld=on=>{$('#ld').hidden=!on;if(on)$('#ld').textContent=T('load')};
+function start(old,level){
+ let k=level??(G?G.k:0);const[n,m]=k=='own'?own||[G.n,G.m]:GRIDS[k%15],N=n*m,bits=()=>Array.from({length:N},()=>Math.random()<.5?1:-1);
+ G=old||{k,n,m,photo:G?G.photo:null,h:bits(),v:bits(),s:1,loose:shuffle([...Array(N).keys()]).map(i=>({i,x:.08+Math.random()*.84,y:Math.random(),a:Math.random()*.5-.25})),done:[],secs:0,moves:0,ghost:true,bg:G?G.bg:0};
+ $('#win').style.display='none';$('#levels').className='';hintId=-1;drag=null;sprites=null;
+ const tok=++runTok;ld(true);labels();dly();
+ const go=()=>{if(tok!==runTok)return;cut();layout();save();ld(false)};
+ setTimeout(()=>{if(tok!==runTok)return;
+  if(G.k=='own'&&G.photo){const im=new Image();im.onload=()=>{if(tok!==runTok)return;img=make(S,S);img.getContext('2d').drawImage(im,0,0,S,S);layout();go()};im.src=G.photo}else{img=scene(G.k);go()}},30);
+}
+function layout(){
+ const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+ B=Math.min(W-28,H*.58*G.n/G.m);bx=(W-B)/2;by=12;
+}
+function piece(i,x,y,size,lift,flat){
+ const p=sprites[i],k=size/p.s,img2=flat?p.flat:p.full;
+ if(lift){ctx.shadowColor='#0008';ctx.shadowBlur=18;ctx.shadowOffsetY=16}
+ ctx.drawImage(img2,x-p.m*k,y-p.m*k,img2.width*k,img2.height*k);
+ ctx.shadowColor='transparent';
+}
+const slot=i=>[bx+(i%G.n)*B/G.n,by+(i/G.n|0)*B/G.n];
+const BH=()=>B*G.m/G.n,cell=()=>B/G.n,small=()=>cell()*.76;
+const spot=l=>[l.x*W,by+BH()+small()*.7+l.y*Math.max(0,H-by-BH()-small()*1.4)];
+function draw(){
+ requestAnimationFrame(draw);if(!sprites||!G)return;
+ ctx.fillStyle=ctx.createPattern(TABLES[G.bg],'repeat');ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#0005';ctx.fillRect(bx-7,by-7,B+14,BH()+14);
+ ctx.fillStyle='#fff2';ctx.fillRect(bx,by,B,BH());
+ if(G.ghost){ctx.globalAlpha=.25;ctx.drawImage(img,0,(S-S*G.m/G.n)/2,S,S*G.m/G.n,bx,by,B,BH());ctx.globalAlpha=1}
+ const c=B/G.n;
+ for(const i of G.done)piece(i,...slot(i),c,false,true);
+ if(hintId>=0){const p=sprites[hintId];ctx.save();ctx.translate(...slot(hintId));ctx.scale(c/p.s,c/p.s);ctx.translate(-p.m,-p.m);ctx.strokeStyle=Date.now()%600<300?'#fff':'#ffd23f';ctx.lineWidth=12;ctx.stroke(p.path);ctx.restore()}
+ for(const l of G.loose){if(drag&&drag.i==l.i)continue;const k=small(),[px,py]=spot(l);ctx.save();ctx.translate(px,py);ctx.rotate(l.a);ctx.shadowColor='#0009';ctx.shadowBlur=6;ctx.shadowOffsetY=4;piece(l.i,-k/2,-k/2,k);if(hintId==l.i){ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.strokeRect(-k*.7,-k*.7,k*1.4,k*1.4)}ctx.restore()}
+ if(drag){ctx.save();ctx.translate(drag.x,drag.y-cell()*.6);ctx.rotate(-.04);piece(drag.i,-c*.54,-c*.54,c*1.08,true);ctx.restore()}
+}
+function beep(f){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.2)}catch(e){}}
+function hud(){$('#hud').textContent=`${G.k=='own'?T('mine'):T('lvl')+' '+(G.k+1)}  ${G.done.length}/${G.n*G.m}  ⏱ ${G.secs/60|0}:${String(G.secs%60).padStart(2,'0')}  🏅 ${coins}`;const hb=$('#hint');if(hb)hb.disabled=G.k!='own'&&GM.toolUsed(G.k+1,'hint')}
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{
+ if(drag||!sprites)return;
+ const[x,y]=at(e),r=small()*.65;
+ const l=[...G.loose].reverse().find(l=>{const[a,b]=spot(l);return Math.abs(x-a)<r&&Math.abs(y-b)<r});
+ if(!l)return;cv.setPointerCapture(e.pointerId);drag={i:l.i,x,y};
+};
+cv.onpointermove=e=>{if(drag)[drag.x,drag.y]=at(e)};
+cv.onpointerup=cv.onpointercancel=e=>{
+ const d=drag;drag=null;if(!d)return;
+ let[x,y]=at(e);y-=cell()*.6;const c=cell(),i=d.i,[sx,sy]=slot(i);
+ G.loose=G.loose.filter(a=>a.i!=i);G.moves++;
+ if(Math.hypot(x-c/2-sx,y-c/2-sy)<c*.42){
+  G.done.push(i);if(hintId==i)hintId=-1;beep(660);
+  if(G.done.length==G.n*G.m)finish(true)
+ }else{
+  const top=by+BH()+small()*.7,span=Math.max(1,H-by-BH()-small()*1.4);
+  G.loose.push({i,x:Math.max(.06,Math.min(.94,x/W)),y:Math.max(0,Math.min(1,(y-top)/span)),a:Math.random()*.3-.15});
+ }
+ hud();save();
+};
+$('#new').onclick=()=>start();
+function finish(fresh){
+ const N=G.n*G.m,own=G.k=='own';
+ if(fresh){G.gain=N*5;coins+=G.gain;G.got=G.moves<=N*1.3?3:G.moves<=N*2?2:1;beep(990);if(!own)stars[G.k]=Math.max(G.got,stars[G.k]||0);save()}
+ $('#doneT').textContent=T('done');
+ $('#msg').textContent=T('winTxt',{st:'★'.repeat(G.got||1),nm:own?T('mine'):nameOf(G.k),m:G.moves,s:G.secs,g:G.gain||0});
+ $('#rwd').textContent=own?T('ownNote'):'';$('#next').hidden=!own;$('#retry').hidden=true;
+ $('#next').textContent=own?T('album'):T('next');$('#retry').textContent=T('retry');
+ $('#win').style.display='grid';hud();
+ if(own)return;
+ GM.settle(G.k+1,(m,o)=>{$('#rwd').textContent=m;$('#next').hidden=!o.canNext;$('#retry').hidden=!o.retry;$('#retry').onclick=o.retry||null;dly()});
+}
+function dly(){const s=GM.st;$('#dly').textContent=s.ready?T('today')+' '+(s.dailyMax-s.dailyLeft)+'/'+s.dailyMax:''}
+function openLevel(k){const n=k+1,c=GM.canOpen(n);if(c==='bad')return false;if(c==='first'){GM.toast(T('first'));return false}
+ if(c==='daily'){GM.dailyModal(()=>openMap());return false}
+ if(GM.st.locked.has(n)){GM.lockedModal({level:n,onUnlock:()=>start(null,k),onLeave:()=>openMap()});return false}
+ start(null,k);return true}
+$('#next').onclick=()=>{if(G.k=='own'){$('#win').style.display='none';openAlbum()}else openLevel(G.k+1)};
+const queue=new Set();let busy=false,made=false;
+function work(){
+ const c=queue.values().next().value;if(!c||!$('#levels').className){busy=false;return}
+ queue.delete(c);c.width=c.height=150;c.getContext('2d').drawImage(scene(+c.dataset.k,150),0,0);c.dataset.ok=1;setTimeout(work,16);
+}
+const see=new IntersectionObserver(es=>{es.forEach(e=>{const c=e.target;if(!e.isIntersecting)queue.delete(c);else if(!c.dataset.ok)queue.add(c)});if(!busy){busy=true;setTimeout(work,16)}},{rootMargin:'150px'});
+function build(){
+ made=true;
+ for(let k=0;k<GM.st.max;k++){const b=document.createElement('button'),c=make(1,1),t=document.createElement('span');c.dataset.k=k;b.append(c,t);b.onclick=()=>openLevel(k);$('#grid').append(b);see.observe(c)}
+}
+function openMap(){
+ if(!made)build();const s=GM.st,cl=s.cleared;
+ [...$('#grid').children].forEach((b,k)=>{const n=k+1,[c,m]=GRIDS[k%15],lk=s.locked.has(n),wait=n===cl+1&&s.dailyLeft<=0&&!lk;
+  b.disabled=n>cl+1;b.className=lk?'lk':wait?'x':'';
+  b.lastChild.textContent=`${n>cl+1||lk?'🔒 ':wait?'⏳ ':''}${n} ${'★'.repeat(n<=cl?(stars[k]||1):0)} ${c*m} ${T('pcs')}`});
+ $('#levels').className='on';const cur=Math.min(G.k=='own'?cl:G.k,s.max-1,cl);$('#grid').children[Math.max(0,cur)].scrollIntoView({block:'center'});busy=true;setTimeout(work,50);dly();
+}
+$('#open').onclick=openMap;
+$('#close').onclick=()=>$('#levels').className='';
+$('#hint').onclick=async()=>{
+ if(!G||!sprites||drag)return;if(!G.loose.length){GM.toast(T('noLoose'));return}
+ if(G.k!='own'){if(GM.toolUsed(G.k+1,'hint')){GM.toast(T('used'));return}if(!await GM.toolAsk(G.k+1,'hint'))return;labels();hud()}
+ if(!G.loose.length)return;hintId=G.loose.at(-1).i;setTimeout(()=>hintId=-1,6000)};
+$('#ghost').onclick=()=>{G.ghost=!G.ghost;save()};
+$('#bg').onclick=()=>{G.bg=(G.bg+1)%TABLES.length;save()};
+const AKEY='pw-album',MAX=12;let album=[],own=null,sel=0;
+try{album=JSON.parse(localStorage.getItem(AKEY))||[]}catch(e){}
+const fit=N=>{let best,score=1e9;for(let c=2;c<=13;c++)for(let r=c;r<=c+2;r++){const d=Math.abs(c*r-N)*10+r-c;if(d<score){score=d;best=[c,r]}}return best};
+const wanted=()=>Math.max(4,Math.min(150,Math.round(+$('#count').value)||36));
+const note=t=>$('#note').textContent=t;
+function keep(){try{localStorage.setItem(AKEY,JSON.stringify(album))}catch(e){note(T('stFull'))}}
+function show(){
+ const g=$('#photos');g.innerHTML='';
+ album.forEach((u,i)=>{const b=Object.assign(new Image(),{src:u,alt:T('photoAlt',{n:i+1}),className:i==sel?'sel':'',tabIndex:0});b.onclick=()=>{sel=i;show()};g.append(b)});
+ const[c,r]=fit(wanted());$('#fit').textContent=T('fit',{n:c*r,c,r});
+ $('#go').disabled=$('#drop').disabled=!album.length;
+}
+function openAlbum(){show();$('#album').className='on'}
+$('#mine').onclick=openAlbum;
+$('#shut').onclick=()=>$('#album').className='';
+$('#count').oninput=show;
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('#count').value=b.dataset.n;show()});
+$('#go').onclick=()=>{if(!album[sel])return;own=fit(wanted());G.photo=album[sel];$('#album').className='';start(null,'own');own=null};
+$('#drop').onclick=()=>{album.splice(sel,1);sel=0;keep();show()};
+const load=f=>new Promise(done=>{const im=new Image(),url=URL.createObjectURL(f);
+ im.onload=()=>{const c=make(720,720),m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,720,720);URL.revokeObjectURL(url);done(c.toDataURL('image/jpeg',.8))};
+ im.onerror=()=>{URL.revokeObjectURL(url);done(null)};im.src=url});
+$('#file').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';let bad=0,extra=0;
+ for(const f of files){if(album.length>=MAX){extra++;continue}const u=await load(f);if(u){album.push(u);sel=album.length-1}else bad++}
+ note(extra?T('stExtra',{n:MAX}):bad?T('stBad'):T('stAdd'));keep();show();
+};
+setInterval(()=>{if(G&&!document.hidden){if(G.done.length<G.n*G.m){G.secs++;save()}hud()}},1000);
+new ResizeObserver(()=>{if(cv.clientWidth&&G)layout()}).observe(cv);
+let old;try{const d=JSON.parse(localStorage.getItem(KEY));if(d){old=d.G?.m?d.G:undefined;coins=d.coins||0;stars=d.stars||{}}}catch(e){}
+const AD=' <span class="gm-adb">AD</span>';
+function labels(){const own=!G||G.k=='own';$('#hint').innerHTML='💡 '+T('hint')+(own?'':AD);$('#ghost').textContent=T('guide');$('#bg').textContent=T('table');$('#new').textContent='⟲ '+T('restart')}
+function initLabels(){$('#ttl').textContent=T('ttl');$('#open').textContent=T('nLevels',{n:GM.st.max});$('#mine').textContent=T('album');$('#close').textContent=T('back');$('#shut').textContent=T('back');
+ $('#addT').textContent=T('addPh');$('#note').textContent=T('pick');$('#typeT').textContent=T('typeN');$('#go').textContent=T('go');$('#drop').textContent=T('drop');document.title=T('ttl')}
+async function boot(){
+ if(!await GM.hello()){GM.initFailModal(boot);return}
+ initLabels();const s=GM.st;
+ const isOwn=old&&old.k=='own',full=old&&!isOwn&&old.done.length>=old.n*old.m,oldN=old&&!isOwn?old.k+1:0;
+ if(isOwn)start(old);
+ else if(old&&!full&&oldN<=s.cleared+1&&GM.pickStart(oldN)===oldN)start(old);
+ else if(old&&full&&oldN===s.cleared+1){start(old);finish(false)}
+ else start(null,GM.pickStart(full?oldN+1:oldN)-1);
+ hud();
+}
+draw();boot();
+
+</script>
+</body>
+</html>
