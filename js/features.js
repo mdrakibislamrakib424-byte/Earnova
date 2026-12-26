@@ -1569,6 +1569,14 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
    ═══════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
+  // কার্ডের রঙ ও ব্যাজ (অফারওয়াল কার্ডের মতো)
+  const GM_DECOR = {
+    lineflow:{grad:'linear-gradient(135deg,#14b8a6 0%,#0f766e 100%)',shadow:'rgba(20,184,166,.35)',badge:'hot'},
+    arrow:   {grad:'linear-gradient(135deg,#f97316 0%,#9a3412 100%)',shadow:'rgba(249,115,22,.35)',badge:'top'},
+    tile:    {grad:'linear-gradient(135deg,#10b981 0%,#065f46 100%)',shadow:'rgba(16,185,129,.35)',badge:'new'},
+    blocks:  {grad:'linear-gradient(135deg,#3b82f6 0%,#1e3a8a 100%)',shadow:'rgba(59,130,246,.35)',badge:'new'},
+    jigsaw:  {grad:'linear-gradient(135deg,#a855f7 0%,#581c87 100%)',shadow:'rgba(168,85,247,.35)',badge:'new'}
+  };
   const EZ_GAMES = [
     { id:'lineflow', emoji:'🧩', title:'LineFlow', src:'games/lineflow.html', img:'icons/game-lineflow.png', how:'howlf' },
     { id:'arrow',    emoji:'🏹', title:'Arrow Masters', src:'games/arrow.html', img:'icons/game-arrow.png', how:'howar' },
@@ -1580,52 +1588,52 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     en:{title:'Games',sub:'Play, clear levels and earn real money',play:'Play',cont:'Continue',cleared:'Cleared {n} of {m} levels',
         earn:'{r} per level',daily:'Up to {d} new levels a day',today:'Today: {n}/{d} levels',
         rulesT:'How it works',r1:'Clear a level to earn. Each level pays only once.',r2:'Levels open one after another.',
-        r3:'When you fail (3 mistakes, full tray or no space), watch an ad to continue. If you leave, the level stays locked.',howlf:'LineFlow: removing part of your line counts as a mistake.',howar:'Arrow Masters: tapping an arrow that is blocked counts as a mistake.',howtile:'Tile Royale: if the 7-slot tray fills up, you fail.',howblocks:'Block Puzzle 3D: if none of your blocks fit, you fail.',howjig:'Puzzle World: no failing. Hint needs an ad. Your own photos give no reward.',r4:'Hint and Undo: one ad each, once per level.',
+        r3:'When you fail (3 mistakes, full tray or no space), watch an ad to continue. If you leave, the level stays locked.',howlf:'LineFlow: removing part of your line counts as a mistake.',howar:'Arrow Masters: tapping an arrow that is blocked counts as a mistake.',r5:'Restart: every restart needs a short ad.',howtile:'Tile Royale: if the 7-slot tray fills up, you fail.',howblocks:'Block Puzzle 3D: if none of your blocks fit, you fail.',howjig:'Puzzle World: no failing. Hint needs an ad. Your own photos give no reward.',r4:'Hint and Undo: one ad each, once per level.',
         setup:'Games are not ready yet. Please try again later.',retry:'Retry',homeSub:'Earn {r} per level',earned:'Game reward'},
     bn:{title:'গেমস',sub:'খেলুন, লেভেল পার করুন, আসল টাকা আয় করুন',play:'খেলুন',cont:'চালিয়ে যান',cleared:'{m}টির মধ্যে {n}টি লেভেল পার',
         earn:'প্রতি লেভেলে {r}',daily:'দিনে সর্বোচ্চ {d}টি নতুন লেভেল',today:'আজ: {n}/{d} লেভেল',
         rulesT:'কীভাবে কাজ করে',r1:'লেভেল পার করলে আয়। প্রতিটি লেভেলে একবারই রিওয়ার্ড।',r2:'লেভেল একটার পর একটা খোলে।',
-        r3:'ব্যর্থ হলে (৩টি ভুল, ট্রে ভরা বা জায়গা শেষ) চালিয়ে যেতে অ্যাড দেখুন। বেরিয়ে গেলে লেভেল লক থাকে।',howlf:'লাইনফ্লো: আঁকা লাইনের অংশ মুছলে একটি ভুল গোনা হয়।',howar:'অ্যারো মাস্টার্স: আটকে থাকা তীরে ট্যাপ করলে একটি ভুল গোনা হয়।',howtile:'টাইল রয়্যাল: ৭ ঘরের ট্রে ভরে গেলে ব্যর্থ হবেন।',howblocks:'ব্লক পাজল 3D: কোনো ব্লক বসানোর জায়গা না থাকলে ব্যর্থ হবেন।',howjig:'পাজল ওয়ার্ল্ড: ব্যর্থ হওয়ার নিয়ম নেই। হিন্টে অ্যাড লাগে। নিজের ছবিতে রিওয়ার্ড নেই।',r4:'হিন্ট ও আনডু: প্রতিটির জন্য একটি অ্যাড, প্রতি লেভেলে একবার।',
+        r3:'ব্যর্থ হলে (৩টি ভুল, ট্রে ভরা বা জায়গা শেষ) চালিয়ে যেতে অ্যাড দেখুন। বেরিয়ে গেলে লেভেল লক থাকে।',howlf:'লাইনফ্লো: আঁকা লাইনের অংশ মুছলে একটি ভুল গোনা হয়।',howar:'অ্যারো মাস্টার্স: আটকে থাকা তীরে ট্যাপ করলে একটি ভুল গোনা হয়।',r5:'রিস্টার্ট: প্রতিবার রিস্টার্টে একটি ছোট অ্যাড দেখতে হয়।',howtile:'টাইল রয়্যাল: ৭ ঘরের ট্রে ভরে গেলে ব্যর্থ হবেন।',howblocks:'ব্লক পাজল 3D: কোনো ব্লক বসানোর জায়গা না থাকলে ব্যর্থ হবেন।',howjig:'পাজল ওয়ার্ল্ড: ব্যর্থ হওয়ার নিয়ম নেই। হিন্টে অ্যাড লাগে। নিজের ছবিতে রিওয়ার্ড নেই।',r4:'হিন্ট ও আনডু: প্রতিটির জন্য একটি অ্যাড, প্রতি লেভেলে একবার।',
         setup:'গেমস এখনো প্রস্তুত নয়। একটু পরে আবার চেষ্টা করুন।',retry:'আবার চেষ্টা',homeSub:'প্রতি লেভেলে {r} আয়',earned:'গেম রিওয়ার্ড'},
     hi:{title:'गेम्स',sub:'खेलें, लेवल पार करें और असली पैसे कमाएँ',play:'खेलें',cont:'जारी रखें',cleared:'{m} में से {n} लेवल पूरे',
         earn:'प्रति लेवल {r}',daily:'रोज़ अधिकतम {d} नए लेवल',today:'आज: {n}/{d} लेवल',
         rulesT:'यह कैसे काम करता है',r1:'लेवल पूरा करने पर कमाई। हर लेवल का इनाम सिर्फ एक बार।',r2:'लेवल एक के बाद एक खुलते हैं।',
-        r3:'असफल होने पर (3 गलतियाँ, ट्रे भरना या जगह खत्म) जारी रखने के लिए विज्ञापन देखें। छोड़ देने पर लेवल लॉक रहता है।',howlf:'LineFlow: बनाई लाइन का हिस्सा हटाना एक गलती गिना जाता है।',howar:'Arrow Masters: रुके हुए तीर पर टैप करना एक गलती गिना जाता है।',howtile:'Tile Royale: 7 खानों की ट्रे भर जाए तो आप हार जाते हैं।',howblocks:'Block Puzzle 3D: कोई ब्लॉक न बैठे तो आप हार जाते हैं।',howjig:'Puzzle World: हारने का नियम नहीं। हिंट के लिए विज्ञापन चाहिए। अपनी फ़ोटो पर इनाम नहीं।',r4:'हिंट और अनडू: हर एक के लिए एक विज्ञापन, हर लेवल में एक बार।',
+        r3:'असफल होने पर (3 गलतियाँ, ट्रे भरना या जगह खत्म) जारी रखने के लिए विज्ञापन देखें। छोड़ देने पर लेवल लॉक रहता है।',howlf:'LineFlow: बनाई लाइन का हिस्सा हटाना एक गलती गिना जाता है।',howar:'Arrow Masters: रुके हुए तीर पर टैप करना एक गलती गिना जाता है।',r5:'रीस्टार्ट: हर रीस्टार्ट पर एक छोटा विज्ञापन देखना होगा।',howtile:'Tile Royale: 7 खानों की ट्रे भर जाए तो आप हार जाते हैं।',howblocks:'Block Puzzle 3D: कोई ब्लॉक न बैठे तो आप हार जाते हैं।',howjig:'Puzzle World: हारने का नियम नहीं। हिंट के लिए विज्ञापन चाहिए। अपनी फ़ोटो पर इनाम नहीं।',r4:'हिंट और अनडू: हर एक के लिए एक विज्ञापन, हर लेवल में एक बार।',
         setup:'गेम्स अभी तैयार नहीं हैं। कृपया बाद में कोशिश करें।',retry:'फिर कोशिश करें',homeSub:'प्रति लेवल {r} कमाएँ',earned:'गेम इनाम'},
     ur:{title:'گیمز',sub:'کھیلیں، لیول پار کریں اور اصل پیسے کمائیں',play:'کھیلیں',cont:'جاری رکھیں',cleared:'{m} میں سے {n} لیول مکمل',
         earn:'فی لیول {r}',daily:'روزانہ زیادہ سے زیادہ {d} نئے لیول',today:'آج: {n}/{d} لیول',
         rulesT:'یہ کیسے کام کرتا ہے',r1:'لیول مکمل کریں اور کمائیں۔ ہر لیول کا انعام صرف ایک بار۔',r2:'لیول ایک کے بعد ایک کھلتے ہیں۔',
-        r3:'ناکام ہونے پر (3 غلطیاں، ٹرے بھرنا یا جگہ ختم) جاری رکھنے کے لیے اشتہار دیکھیں۔ چھوڑنے پر لیول لاک رہتا ہے۔',howlf:'LineFlow: بنائی ہوئی لائن کا حصہ ہٹانا ایک غلطی شمار ہوتا ہے۔',howar:'Arrow Masters: رکے ہوئے تیر پر ٹیپ کرنا ایک غلطی شمار ہوتا ہے۔',howtile:'Tile Royale: 7 خانوں کی ٹرے بھر جائے تو آپ ہار جاتے ہیں۔',howblocks:'Block Puzzle 3D: کوئی بلاک نہ بیٹھے تو آپ ہار جاتے ہیں۔',howjig:'Puzzle World: ہارنے کا اصول نہیں۔ ہنٹ کے لیے اشتہار چاہیے۔ اپنی تصویر پر انعام نہیں۔',r4:'اشارہ اور انڈو: ہر ایک کے لیے ایک اشتہار، ہر لیول میں ایک بار۔',
+        r3:'ناکام ہونے پر (3 غلطیاں، ٹرے بھرنا یا جگہ ختم) جاری رکھنے کے لیے اشتہار دیکھیں۔ چھوڑنے پر لیول لاک رہتا ہے۔',howlf:'LineFlow: بنائی ہوئی لائن کا حصہ ہٹانا ایک غلطی شمار ہوتا ہے۔',howar:'Arrow Masters: رکے ہوئے تیر پر ٹیپ کرنا ایک غلطی شمار ہوتا ہے۔',r5:'ری اسٹارٹ: ہر ری اسٹارٹ پر ایک مختصر اشتہار دیکھنا ہوگا۔',howtile:'Tile Royale: 7 خانوں کی ٹرے بھر جائے تو آپ ہار جاتے ہیں۔',howblocks:'Block Puzzle 3D: کوئی بلاک نہ بیٹھے تو آپ ہار جاتے ہیں۔',howjig:'Puzzle World: ہارنے کا اصول نہیں۔ ہنٹ کے لیے اشتہار چاہیے۔ اپنی تصویر پر انعام نہیں۔',r4:'اشارہ اور انڈو: ہر ایک کے لیے ایک اشتہار، ہر لیول میں ایک بار۔',
         setup:'گیمز ابھی تیار نہیں۔ بعد میں کوشش کریں۔',retry:'دوبارہ کوشش',homeSub:'فی لیول {r} کمائیں',earned:'گیم انعام'},
     ar:{title:'الألعاب',sub:'العب واجتز المستويات واكسب مالًا حقيقيًا',play:'العب',cont:'متابعة',cleared:'تم اجتياز {n} من {m} مستوى',
         earn:'{r} لكل مستوى',daily:'حتى {d} مستوى جديد يوميًا',today:'اليوم: {n}/{d} مستوى',
         rulesT:'كيف تعمل',r1:'أنهِ المستوى لتربح. كل مستوى يُكافأ مرة واحدة فقط.',r2:'تُفتح المستويات واحدًا تلو الآخر.',
-        r3:'عند الفشل (3 أخطاء أو امتلاء الصينية أو نفاد المساحة) شاهد إعلانًا للمتابعة. إذا غادرت يبقى المستوى مقفلًا.',howlf:'LineFlow: إزالة جزء من خطك تُحتسب خطأً.',howar:'Arrow Masters: الضغط على سهم محجوب يُحتسب خطأً.',howtile:'Tile Royale: إذا امتلأت الصينية ذات 7 خانات فإنك تخسر.',howblocks:'Block Puzzle 3D: إذا لم تتسع أي كتلة فإنك تخسر.',howjig:'Puzzle World: لا خسارة. التلميح يحتاج إعلانًا. صورك الخاصة لا تمنح مكافأة.',r4:'التلميح والتراجع: إعلان لكل منهما، مرة واحدة لكل مستوى.',
+        r3:'عند الفشل (3 أخطاء أو امتلاء الصينية أو نفاد المساحة) شاهد إعلانًا للمتابعة. إذا غادرت يبقى المستوى مقفلًا.',howlf:'LineFlow: إزالة جزء من خطك تُحتسب خطأً.',howar:'Arrow Masters: الضغط على سهم محجوب يُحتسب خطأً.',r5:'إعادة البدء: كل إعادة تحتاج إلى إعلان قصير.',howtile:'Tile Royale: إذا امتلأت الصينية ذات 7 خانات فإنك تخسر.',howblocks:'Block Puzzle 3D: إذا لم تتسع أي كتلة فإنك تخسر.',howjig:'Puzzle World: لا خسارة. التلميح يحتاج إعلانًا. صورك الخاصة لا تمنح مكافأة.',r4:'التلميح والتراجع: إعلان لكل منهما، مرة واحدة لكل مستوى.',
         setup:'الألعاب غير جاهزة بعد. حاول لاحقًا.',retry:'إعادة المحاولة',homeSub:'اكسب {r} لكل مستوى',earned:'مكافأة اللعبة'},
     fr:{title:'Jeux',sub:'Jouez, passez des niveaux et gagnez de l\'argent réel',play:'Jouer',cont:'Continuer',cleared:'{n} niveaux sur {m} terminés',
         earn:'{r} par niveau',daily:'Jusqu\'à {d} nouveaux niveaux par jour',today:'Aujourd\'hui : {n}/{d} niveaux',
         rulesT:'Comment ça marche',r1:'Terminez un niveau pour gagner. Chaque niveau ne paie qu\'une fois.',r2:'Les niveaux s\'ouvrent l\'un après l\'autre.',
-        r3:'En cas d\'échec (3 erreurs, plateau plein ou plus de place), regardez une pub pour continuer. Si vous quittez, le niveau reste verrouillé.',howlf:'LineFlow : effacer une partie de votre ligne compte comme une erreur.',howar:'Arrow Masters : toucher une flèche bloquée compte comme une erreur.',howtile:'Tile Royale : si le plateau de 7 cases est plein, vous échouez.',howblocks:'Block Puzzle 3D : si aucun bloc ne rentre, vous échouez.',howjig:'Puzzle World : pas d\'échec. L\'indice demande une pub. Vos photos ne rapportent rien.',r4:'Indice et Annuler : une pub chacun, une fois par niveau.',
+        r3:'En cas d\'échec (3 erreurs, plateau plein ou plus de place), regardez une pub pour continuer. Si vous quittez, le niveau reste verrouillé.',howlf:'LineFlow : effacer une partie de votre ligne compte comme une erreur.',howar:'Arrow Masters : toucher une flèche bloquée compte comme une erreur.',r5:'Recommencer : chaque redémarrage demande une courte pub.',howtile:'Tile Royale : si le plateau de 7 cases est plein, vous échouez.',howblocks:'Block Puzzle 3D : si aucun bloc ne rentre, vous échouez.',howjig:'Puzzle World : pas d\'échec. L\'indice demande une pub. Vos photos ne rapportent rien.',r4:'Indice et Annuler : une pub chacun, une fois par niveau.',
         setup:'Les jeux ne sont pas encore prêts. Réessayez plus tard.',retry:'Réessayer',homeSub:'Gagnez {r} par niveau',earned:'Récompense de jeu'},
     es:{title:'Juegos',sub:'Juega, supera niveles y gana dinero real',play:'Jugar',cont:'Continuar',cleared:'{n} de {m} niveles superados',
         earn:'{r} por nivel',daily:'Hasta {d} niveles nuevos al día',today:'Hoy: {n}/{d} niveles',
         rulesT:'Cómo funciona',r1:'Supera un nivel para ganar. Cada nivel paga una sola vez.',r2:'Los niveles se abren uno tras otro.',
-        r3:'Si fallas (3 errores, bandeja llena o sin espacio), mira un anuncio para continuar. Si sales, el nivel queda bloqueado.',howlf:'LineFlow: quitar parte de tu línea cuenta como un error.',howar:'Arrow Masters: tocar una flecha bloqueada cuenta como un error.',howtile:'Tile Royale: si la bandeja de 7 huecos se llena, fallas.',howblocks:'Block Puzzle 3D: si ningún bloque cabe, fallas.',howjig:'Puzzle World: no se falla. La pista necesita un anuncio. Tus fotos no dan recompensa.',r4:'Pista y Deshacer: un anuncio cada uno, una vez por nivel.',
+        r3:'Si fallas (3 errores, bandeja llena o sin espacio), mira un anuncio para continuar. Si sales, el nivel queda bloqueado.',howlf:'LineFlow: quitar parte de tu línea cuenta como un error.',howar:'Arrow Masters: tocar una flecha bloqueada cuenta como un error.',r5:'Reiniciar: cada reinicio requiere un anuncio corto.',howtile:'Tile Royale: si la bandeja de 7 huecos se llena, fallas.',howblocks:'Block Puzzle 3D: si ningún bloque cabe, fallas.',howjig:'Puzzle World: no se falla. La pista necesita un anuncio. Tus fotos no dan recompensa.',r4:'Pista y Deshacer: un anuncio cada uno, una vez por nivel.',
         setup:'Los juegos aún no están listos. Inténtalo más tarde.',retry:'Reintentar',homeSub:'Gana {r} por nivel',earned:'Recompensa de juego'},
     id:{title:'Game',sub:'Main, selesaikan level, dan dapatkan uang sungguhan',play:'Main',cont:'Lanjutkan',cleared:'{n} dari {m} level selesai',
         earn:'{r} per level',daily:'Maksimal {d} level baru per hari',today:'Hari ini: {n}/{d} level',
         rulesT:'Cara kerja',r1:'Selesaikan level untuk dapat penghasilan. Tiap level hanya dibayar sekali.',r2:'Level terbuka satu per satu.',
-        r3:'Jika gagal (3 kesalahan, baki penuh, atau tak ada ruang), tonton iklan untuk melanjutkan. Jika keluar, level tetap terkunci.',howlf:'LineFlow: menghapus bagian garis dihitung sebagai kesalahan.',howar:'Arrow Masters: mengetuk panah yang terhalang dihitung sebagai kesalahan.',howtile:'Tile Royale: jika baki 7 slot penuh, Anda gagal.',howblocks:'Block Puzzle 3D: jika tidak ada blok yang muat, Anda gagal.',howjig:'Puzzle World: tidak ada kegagalan. Petunjuk perlu iklan. Foto sendiri tidak memberi hadiah.',r4:'Petunjuk dan Urungkan: satu iklan untuk masing-masing, sekali per level.',
+        r3:'Jika gagal (3 kesalahan, baki penuh, atau tak ada ruang), tonton iklan untuk melanjutkan. Jika keluar, level tetap terkunci.',howlf:'LineFlow: menghapus bagian garis dihitung sebagai kesalahan.',howar:'Arrow Masters: mengetuk panah yang terhalang dihitung sebagai kesalahan.',r5:'Ulangi: setiap pengulangan perlu iklan singkat.',howtile:'Tile Royale: jika baki 7 slot penuh, Anda gagal.',howblocks:'Block Puzzle 3D: jika tidak ada blok yang muat, Anda gagal.',howjig:'Puzzle World: tidak ada kegagalan. Petunjuk perlu iklan. Foto sendiri tidak memberi hadiah.',r4:'Petunjuk dan Urungkan: satu iklan untuk masing-masing, sekali per level.',
         setup:'Game belum siap. Coba lagi nanti.',retry:'Coba lagi',homeSub:'Dapatkan {r} per level',earned:'Hadiah game'},
     tr:{title:'Oyunlar',sub:'Oyna, seviyeleri geç, gerçek para kazan',play:'Oyna',cont:'Devam et',cleared:'{m} seviyeden {n} tanesi tamam',
         earn:'Seviye başına {r}',daily:'Günde en fazla {d} yeni seviye',today:'Bugün: {n}/{d} seviye',
         rulesT:'Nasıl çalışır',r1:'Kazanmak için seviyeyi geç. Her seviye yalnızca bir kez ödenir.',r2:'Seviyeler birbiri ardına açılır.',
-        r3:'Başarısız olunca (3 hata, dolu tepsi veya yer kalmaması) devam etmek için reklam izleyin. Çıkarsanız seviye kilitli kalır.',howlf:'LineFlow: çizginin bir kısmını silmek hata sayılır.',howar:'Arrow Masters: engellenmiş bir oka dokunmak hata sayılır.',howtile:'Tile Royale: 7 gözlü tepsi dolarsa kaybedersiniz.',howblocks:'Block Puzzle 3D: hiçbir blok sığmazsa kaybedersiniz.',howjig:'Puzzle World: kaybetme yok. İpucu reklam ister. Kendi fotoğraflarınız ödül vermez.',r4:'İpucu ve Geri al: her biri için bir reklam, seviye başına bir kez.',
+        r3:'Başarısız olunca (3 hata, dolu tepsi veya yer kalmaması) devam etmek için reklam izleyin. Çıkarsanız seviye kilitli kalır.',howlf:'LineFlow: çizginin bir kısmını silmek hata sayılır.',howar:'Arrow Masters: engellenmiş bir oka dokunmak hata sayılır.',r5:'Yeniden başlat: her yeniden başlatma kısa bir reklam gerektirir.',howtile:'Tile Royale: 7 gözlü tepsi dolarsa kaybedersiniz.',howblocks:'Block Puzzle 3D: hiçbir blok sığmazsa kaybedersiniz.',howjig:'Puzzle World: kaybetme yok. İpucu reklam ister. Kendi fotoğraflarınız ödül vermez.',r4:'İpucu ve Geri al: her biri için bir reklam, seviye başına bir kez.',
         setup:'Oyunlar henüz hazır değil. Lütfen sonra tekrar deneyin.',retry:'Tekrar dene',homeSub:'Seviye başına {r} kazan',earned:'Oyun ödülü'},
     pt:{title:'Jogos',sub:'Jogue, passe de nível e ganhe dinheiro real',play:'Jogar',cont:'Continuar',cleared:'{n} de {m} níveis concluídos',
         earn:'{r} por nível',daily:'Até {d} níveis novos por dia',today:'Hoje: {n}/{d} níveis',
         rulesT:'Como funciona',r1:'Conclua um nível para ganhar. Cada nível paga apenas uma vez.',r2:'Os níveis abrem um após o outro.',
-        r3:'Se falhar (3 erros, bandeja cheia ou sem espaço), assista a um anúncio para continuar. Se sair, o nível fica bloqueado.',howlf:'LineFlow: remover parte da linha conta como erro.',howar:'Arrow Masters: tocar numa seta bloqueada conta como erro.',howtile:'Tile Royale: se a bandeja de 7 espaços encher, você falha.',howblocks:'Block Puzzle 3D: se nenhum bloco couber, você falha.',howjig:'Puzzle World: não há falha. A dica precisa de anúncio. Fotos próprias não dão recompensa.',r4:'Dica e Desfazer: um anúncio para cada, uma vez por nível.',
+        r3:'Se falhar (3 erros, bandeja cheia ou sem espaço), assista a um anúncio para continuar. Se sair, o nível fica bloqueado.',howlf:'LineFlow: remover parte da linha conta como erro.',howar:'Arrow Masters: tocar numa seta bloqueada conta como erro.',r5:'Reiniciar: cada reinício precisa de um anúncio curto.',howtile:'Tile Royale: se a bandeja de 7 espaços encher, você falha.',howblocks:'Block Puzzle 3D: se nenhum bloco couber, você falha.',howjig:'Puzzle World: não há falha. A dica precisa de anúncio. Fotos próprias não dão recompensa.',r4:'Dica e Desfazer: um anúncio para cada, uma vez por nível.',
         setup:'Os jogos ainda não estão prontos. Tente mais tarde.',retry:'Tentar de novo',homeSub:'Ganhe {r} por nível',earned:'Recompensa do jogo'}
   };
   const lang = ()=>{ try{ return D[S.lang] ? S.lang : 'en'; }catch(e){ return 'en'; } };
@@ -1658,30 +1666,36 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     if(S.page==='gameplay'){
       return `<div class="hx-qz"><div style="text-align:center;padding:40px 0"><div class="sp" style="margin:0 auto"></div></div></div>`;
     }
-    const cards = EZ_GAMES.map(gm=>{
-      const s = st(gm.id);
-      let body;
+    // কার্ডগুলো অফারওয়াল (CPA wall) কার্ডের মতো: রঙিন গ্রেডিয়েন্ট, ব্যাজ, লোগো, নাম, আয়, তীর। ক্লিক করলে গেম অ্যাপের ভেতরেই খোলে
+    const cards = EZ_GAMES.map((gm,idx)=>{
+      const s = st(gm.id), ds = GM_DECOR[gm.id]||GM_DECOR.lineflow;
+      const badge = ds.badge ? `<div class="gmc-badge gmc-b-${ds.badge}">${ds.badge==='hot'?'🔥 HOT':ds.badge==='new'?'✨ NEW':'⭐ TOP'}</div>` : '';
+      let info, click;
       if(!s){
-        body = `<div style="text-align:center;padding:14px 0"><div class="sp" style="margin:0 auto"></div></div>`;
+        info = `<div class="gmc-sp"><div class="sp" style="margin:0"></div></div>`; click = '';
       } else if(!s.ok){
-        body = `<div class="hx-qzmsg">${esc(gt('setup'))}</div><button class="hx-qzbtn" onclick="gamesReload()">${esc(gt('retry'))}</button>`;
+        info = `<div class="gmc-lv">${esc(gt('setup'))}</div><div class="gmc-retry">${esc(gt('retry'))}</div>`; click = `gamesReload()`;
       } else {
         const pct = Math.min(100, Math.round((s.cleared||0)/(s.max_level||1)*100));
-        body = `
-          <div class="gm-prog"><i style="width:${pct}%"></i></div>
-          <div class="gm-meta">${esc(gt('cleared',{n:s.cleared||0,m:s.max_level}))}</div>
-          <div class="gm-chips"><span>💰 ${esc(gt('earn',{r:money(s.reward)}))}</span><span>📅 ${esc(gt('today',{n:(s.daily_max-s.daily_left),d:s.daily_max}))}</span></div>
-          <button class="hx-qzbtn" onclick="gamesOpen('${gm.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${esc(gt((s.cleared||0)>0?'cont':'play'))}</button>`;
+        info = `<div class="gmc-lv">${esc(gt('cleared',{n:s.cleared||0,m:s.max_level}))}</div>
+          <div class="gmc-prog"><i style="width:${pct}%"></i></div>
+          <div class="gmc-earn">💰 ${esc(gt('earn',{r:'§'})).replace('§','<span>'+esc(money(s.reward))+'</span>')}</div>
+          <div class="gmc-today">📅 ${esc(gt('today',{n:(s.daily_max-s.daily_left),d:s.daily_max}))}</div>`;
+        click = `gamesOpen('${gm.id}')`;
       }
-      return `<div class="hx-qzcard gm-game">
-        <div class="gm-gh"><span class="gm-gi"><img src="${esc(gm.img)}" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b>${gm.emoji}</b></span>
-        <span class="gm-gt"><b>${esc(gm.title)}</b></span></div><div class="gm-how">${esc(gt(gm.how))}</div>${body}</div>`;
+      return `<div class="gmc" ${click?`onclick="${click}"`:''} role="button" style="--gmc-grad:${ds.grad};--gmc-shadow:${ds.shadow}">
+        <div class="gmc-glow"></div>${badge}
+        <div class="gmc-icon"><img src="${esc(gm.img)}" alt="" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()"><b>${gm.emoji}</b></div>
+        <div class="gmc-body"><div class="gmc-name">${esc(gm.title)}</div>${info}</div>
+        <div class="gmc-arrow">›</div></div>`;
     }).join('');
+    const hows = EZ_GAMES.map(gm=>`<li>${esc(gt(gm.how))}</li>`).join('');
     return `<div class="hx-qz">
       <div class="hx-qzhead"><div class="hx-qzt">🎮 ${esc(gt('title'))}</div><div class="hx-qzs">${esc(gt('sub'))}</div></div>
-      ${cards}
+      <div class="gmc-grid">${cards}</div>
       <div class="hx-qzcard gm-rules"><div class="gm-rt">${esc(gt('rulesT'))}</div>
-        <ul><li>${esc(gt('r1'))}</li><li>${esc(gt('r2'))}</li><li>${esc(gt('r3'))}</li><li>${esc(gt('r4'))}</li></ul></div>
+        <ul><li>${esc(gt('r1'))}</li><li>${esc(gt('r2'))}</li><li>${esc(gt('r3'))}</li><li>${esc(gt('r4'))}</li><li>${esc(gt('r5'))}</li></ul>
+        <ul class="gm-hows">${hows}</ul></div>
     </div>`;
   };
 
@@ -1723,7 +1737,7 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     ov = document.createElement('div');
     ov.id='gmOv'; ov.dataset.g=gm.id;
     ov.innerHTML = `<div class="gm-bar"><button class="gm-back" id="gmBack" aria-label="Back">‹</button><span class="gm-tt">${gm.emoji} ${esc(gm.title)}</span></div>
-      <iframe id="gmFrame" class="gm-frame" src="${esc(gm.src)}?lang=${encodeURIComponent(lang())}&v=35" allow="autoplay" title="${esc(gm.title)}"></iframe>`;
+      <iframe id="gmFrame" class="gm-frame" src="${esc(gm.src)}?lang=${encodeURIComponent(lang())}&v=36" allow="autoplay" title="${esc(gm.title)}"></iframe>`;
     document.body.appendChild(ov);
     document.body.classList.add('gm-open');
     document.getElementById('gmBack').onclick = ()=>{ S.page='games'; render(); window.scrollTo(0,0); };

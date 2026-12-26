@@ -75,7 +75,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 <div class="bar"><i id="pg"></i></div>
 <div class="stats"><div class="ms" id="mst"><i></i><i></i><i></i></div><div id="dly"></div><div id="rw"></div></div>
 <div id="wrap"><div id="grid"></div><svg id="svg"><polyline id="pl"/></svg></div>
-<div class="btns"><button id="undo">↶ <span id="undoT">Undo</span><span class="adb">AD</span></button><button id="hint">💡 <span id="hintT">Hint</span><span class="adb">AD</span></button><button id="reset">⟲ <span id="resetT">Restart</span></button></div>
+<div class="btns"><button id="undo">↶ <span id="undoT">Undo</span><span class="adb">AD</span></button><button id="hint">💡 <span id="hintT">Hint</span><span class="adb">AD</span></button><button id="reset">⟲ <span id="resetT">Restart</span><span class="adb">AD</span></button></div>
 <div class="msg" id="msg"></div>
 <div class="ov" id="win"><div class="card"><h2 id="wh"></h2><p id="wt"></p><div class="row"><button class="pri" id="next"></button> <button id="wm"></button></div><div class="row" style="margin-top:10px"><button id="wretry" style="display:none"></button></div></div></div>
 <div class="ov" id="sel"><div class="card"><h2 id="selT"></h2><div class="lg" id="lg"></div><button id="cl"></button></div></div>
@@ -86,7 +86,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 const I18N={
 en:{lvl:'Level',undo:'Undo',hint:'Hint',restart:'Restart',
  msg:'Drag from the dot through every block once. Removing your line counts as a mistake — after 3 mistakes you must watch an ad to continue.',
- win:'Level Complete!',winLastT:'🏆 All 550 levels done!',winLastD:'You finished every level. You are a legend!',saving:'Saving…',
+ win:'Level Complete!',winLastT:'🏆 All 1050 levels done!',winLastD:'You finished every level. You are a legend!',saving:'Saving…',
  earned:'Level {n} complete! <span class="gain">+{r}</span> added to your balance.',replay:'Level {n} complete. You already got the reward for this level.',plain:'Level {n} complete.',
  retry:'Retry',next:'Next level →',levels:'Levels',
  dlT:'Daily limit reached',dlD:'You have played {n} new levels today. Come back tomorrow for more, or replay earlier levels (no reward).',
@@ -114,7 +114,7 @@ bn:{lvl:'লেভেল',undo:'আনডু',hint:'হিন্ট',restart:'�
  today:'আজ',perLevel:'প্রতি লেভেলে',demo:'ডেমো অ্যাড…'},
 hi:{lvl:'लेवल',undo:'अनडू',hint:'हिंट',restart:'रीस्टार्ट',
  msg:'डॉट से शुरू करके हर ब्लॉक पर एक बार लाइन खींचें। लाइन हटाना एक गलती गिना जाता है — 3 गलतियों के बाद जारी रखने के लिए विज्ञापन देखना होगा।',
- win:'लेवल पूरा!',winLastT:'🏆 सभी 550 लेवल पूरे!',winLastD:'आपने सारे लेवल पूरे कर लिए। आप लीजेंड हैं!',saving:'सेव हो रहा है…',
+ win:'लेवल पूरा!',winLastT:'🏆 सभी 1050 लेवल पूरे!',winLastD:'आपने सारे लेवल पूरे कर लिए। आप लीजेंड हैं!',saving:'सेव हो रहा है…',
  earned:'लेवल {n} पूरा! आपके बैलेंस में <span class="gain">+{r}</span> जुड़ गए।',replay:'लेवल {n} पूरा। इस लेवल का इनाम आप पहले ही पा चुके हैं।',plain:'लेवल {n} पूरा।',
  retry:'फिर कोशिश करें',next:'अगला लेवल →',levels:'लेवल',
  dlT:'आज की सीमा पूरी',dlD:'आज आपने {n} नए लेवल खेले। और खेलने के लिए कल आएँ, या पुराने लेवल दोबारा खेलें (इनाम नहीं)।',
@@ -128,7 +128,7 @@ hi:{lvl:'लेवल',undo:'अनडू',hint:'हिंट',restart:'री�
  today:'आज',perLevel:'प्रति लेवल',demo:'डेमो विज्ञापन…'},
 ur:{lvl:'لیول',undo:'انڈو',hint:'اشارہ',restart:'دوبارہ شروع',
  msg:'ڈاٹ سے شروع کر کے ہر بلاک پر ایک بار لائن کھینچیں۔ لائن ہٹانا ایک غلطی گنا جاتا ہے — 3 غلطیوں کے بعد جاری رکھنے کے لیے اشتہار دیکھنا ہوگا۔',
- win:'لیول مکمل!',winLastT:'🏆 تمام 550 لیول مکمل!',winLastD:'آپ نے سارے لیول مکمل کر لیے۔ آپ لیجنڈ ہیں!',saving:'محفوظ ہو رہا ہے…',
+ win:'لیول مکمل!',winLastT:'🏆 تمام 1050 لیول مکمل!',winLastD:'آپ نے سارے لیول مکمل کر لیے۔ آپ لیجنڈ ہیں!',saving:'محفوظ ہو رہا ہے…',
  earned:'لیول {n} مکمل! آپ کے بیلنس میں <span class="gain">+{r}</span> شامل ہو گئے۔',replay:'لیول {n} مکمل۔ اس لیول کا انعام آپ پہلے ہی لے چکے ہیں۔',plain:'لیول {n} مکمل۔',
  retry:'دوبارہ کوشش',next:'اگلا لیول ←',levels:'لیولز',
  dlT:'آج کی حد پوری',dlD:'آج آپ نے {n} نئے لیول کھیلے۔ مزید کے لیے کل آئیں، یا پرانے لیول دوبارہ کھیلیں (انعام نہیں)۔',
@@ -142,7 +142,7 @@ ur:{lvl:'لیول',undo:'انڈو',hint:'اشارہ',restart:'دوبارہ شر�
  today:'آج',perLevel:'فی لیول',demo:'ڈیمو اشتہار…'},
 ar:{lvl:'المستوى',undo:'تراجع',hint:'تلميح',restart:'إعادة',
  msg:'اسحب من النقطة عبر كل كتلة مرة واحدة. إزالة الخط تُحتسب خطأً — بعد 3 أخطاء عليك مشاهدة إعلان للمتابعة.',
- win:'اكتمل المستوى!',winLastT:'🏆 أنهيت كل المستويات الـ550!',winLastD:'لقد أنهيت جميع المستويات. أنت أسطورة!',saving:'جارٍ الحفظ…',
+ win:'اكتمل المستوى!',winLastT:'🏆 أنهيت كل المستويات الـ1050!',winLastD:'لقد أنهيت جميع المستويات. أنت أسطورة!',saving:'جارٍ الحفظ…',
  earned:'اكتمل المستوى {n}! أُضيف <span class="gain">+{r}</span> إلى رصيدك.',replay:'اكتمل المستوى {n}. حصلت على مكافأة هذا المستوى من قبل.',plain:'اكتمل المستوى {n}.',
  retry:'إعادة المحاولة',next:'المستوى التالي ←',levels:'المستويات',
  dlT:'تم بلوغ الحد اليومي',dlD:'لعبتَ {n} مستوى جديدًا اليوم. عد غدًا للمزيد، أو أعد لعب مستويات سابقة (بلا مكافأة).',
@@ -156,7 +156,7 @@ ar:{lvl:'المستوى',undo:'تراجع',hint:'تلميح',restart:'إعادة
  today:'اليوم',perLevel:'لكل مستوى',demo:'إعلان تجريبي…'},
 fr:{lvl:'Niveau',undo:'Annuler',hint:'Indice',restart:'Recommencer',
  msg:'Glissez depuis le point à travers chaque bloc une seule fois. Effacer votre ligne compte comme une erreur — après 3 erreurs, regardez une pub pour continuer.',
- win:'Niveau terminé !',winLastT:'🏆 Les 550 niveaux terminés !',winLastD:'Vous avez fini tous les niveaux. Vous êtes une légende !',saving:'Enregistrement…',
+ win:'Niveau terminé !',winLastT:'🏆 Les 1050 niveaux terminés !',winLastD:'Vous avez fini tous les niveaux. Vous êtes une légende !',saving:'Enregistrement…',
  earned:'Niveau {n} terminé ! <span class="gain">+{r}</span> ajouté à votre solde.',replay:'Niveau {n} terminé. Vous avez déjà reçu la récompense de ce niveau.',plain:'Niveau {n} terminé.',
  retry:'Réessayer',next:'Niveau suivant →',levels:'Niveaux',
  dlT:'Limite quotidienne atteinte',dlD:'Vous avez joué {n} nouveaux niveaux aujourd\'hui. Revenez demain, ou rejouez des niveaux précédents (sans récompense).',
@@ -170,7 +170,7 @@ fr:{lvl:'Niveau',undo:'Annuler',hint:'Indice',restart:'Recommencer',
  today:'Aujourd\'hui',perLevel:'par niveau',demo:'Pub de démo…'},
 es:{lvl:'Nivel',undo:'Deshacer',hint:'Pista',restart:'Reiniciar',
  msg:'Arrastra desde el punto por cada bloque una sola vez. Quitar tu línea cuenta como un error — tras 3 errores debes ver un anuncio para continuar.',
- win:'¡Nivel completado!',winLastT:'🏆 ¡Los 550 niveles completados!',winLastD:'Terminaste todos los niveles. ¡Eres una leyenda!',saving:'Guardando…',
+ win:'¡Nivel completado!',winLastT:'🏆 ¡Los 1050 niveles completados!',winLastD:'Terminaste todos los niveles. ¡Eres una leyenda!',saving:'Guardando…',
  earned:'¡Nivel {n} completado! Se añadieron <span class="gain">+{r}</span> a tu saldo.',replay:'Nivel {n} completado. Ya recibiste la recompensa de este nivel.',plain:'Nivel {n} completado.',
  retry:'Reintentar',next:'Siguiente nivel →',levels:'Niveles',
  dlT:'Límite diario alcanzado',dlD:'Hoy jugaste {n} niveles nuevos. Vuelve mañana, o repite niveles anteriores (sin recompensa).',
@@ -184,7 +184,7 @@ es:{lvl:'Nivel',undo:'Deshacer',hint:'Pista',restart:'Reiniciar',
  today:'Hoy',perLevel:'por nivel',demo:'Anuncio de prueba…'},
 id:{lvl:'Level',undo:'Urungkan',hint:'Petunjuk',restart:'Ulangi',
  msg:'Seret dari titik melewati setiap blok satu kali. Menghapus garis dihitung sebagai kesalahan — setelah 3 kesalahan, tonton iklan untuk melanjutkan.',
- win:'Level Selesai!',winLastT:'🏆 Semua 550 level selesai!',winLastD:'Kamu menyelesaikan semua level. Kamu legenda!',saving:'Menyimpan…',
+ win:'Level Selesai!',winLastT:'🏆 Semua 1050 level selesai!',winLastD:'Kamu menyelesaikan semua level. Kamu legenda!',saving:'Menyimpan…',
  earned:'Level {n} selesai! <span class="gain">+{r}</span> ditambahkan ke saldomu.',replay:'Level {n} selesai. Kamu sudah mendapat hadiah level ini.',plain:'Level {n} selesai.',
  retry:'Coba lagi',next:'Level berikutnya →',levels:'Level',
  dlT:'Batas harian tercapai',dlD:'Hari ini kamu sudah memainkan {n} level baru. Kembali besok, atau mainkan ulang level sebelumnya (tanpa hadiah).',
@@ -198,7 +198,7 @@ id:{lvl:'Level',undo:'Urungkan',hint:'Petunjuk',restart:'Ulangi',
  today:'Hari ini',perLevel:'per level',demo:'Iklan demo…'},
 tr:{lvl:'Seviye',undo:'Geri al',hint:'İpucu',restart:'Yeniden başlat',
  msg:'Noktadan başlayıp her bloktan bir kez geçecek şekilde sürükleyin. Çizgiyi silmek bir hata sayılır — 3 hatadan sonra devam etmek için reklam izlemelisiniz.',
- win:'Seviye tamamlandı!',winLastT:'🏆 550 seviyenin hepsi bitti!',winLastD:'Tüm seviyeleri bitirdiniz. Siz bir efsanesiniz!',saving:'Kaydediliyor…',
+ win:'Seviye tamamlandı!',winLastT:'🏆 1050 seviyenin hepsi bitti!',winLastD:'Tüm seviyeleri bitirdiniz. Siz bir efsanesiniz!',saving:'Kaydediliyor…',
  earned:'Seviye {n} tamamlandı! Bakiyenize <span class="gain">+{r}</span> eklendi.',replay:'Seviye {n} tamamlandı. Bu seviyenin ödülünü daha önce aldınız.',plain:'Seviye {n} tamamlandı.',
  retry:'Tekrar dene',next:'Sonraki seviye →',levels:'Seviyeler',
  dlT:'Günlük sınır doldu',dlD:'Bugün {n} yeni seviye oynadınız. Yarın tekrar gelin veya önceki seviyeleri tekrar oynayın (ödül yok).',
@@ -212,7 +212,7 @@ tr:{lvl:'Seviye',undo:'Geri al',hint:'İpucu',restart:'Yeniden başlat',
  today:'Bugün',perLevel:'seviye başına',demo:'Demo reklam…'},
 pt:{lvl:'Nível',undo:'Desfazer',hint:'Dica',restart:'Reiniciar',
  msg:'Arraste do ponto por cada bloco uma única vez. Remover sua linha conta como erro — após 3 erros, assista a um anúncio para continuar.',
- win:'Nível concluído!',winLastT:'🏆 Todos os 550 níveis concluídos!',winLastD:'Você terminou todos os níveis. Você é uma lenda!',saving:'Salvando…',
+ win:'Nível concluído!',winLastT:'🏆 Todos os 1050 níveis concluídos!',winLastD:'Você terminou todos os níveis. Você é uma lenda!',saving:'Salvando…',
  earned:'Nível {n} concluído! <span class="gain">+{r}</span> adicionado ao seu saldo.',replay:'Nível {n} concluído. Você já recebeu a recompensa deste nível.',plain:'Nível {n} concluído.',
  retry:'Tentar de novo',next:'Próximo nível →',levels:'Níveis',
  dlT:'Limite diário atingido',dlD:'Hoje você jogou {n} níveis novos. Volte amanhã, ou jogue níveis anteriores de novo (sem recompensa).',
@@ -231,6 +231,7 @@ pt:{lvl:'Nível',undo:'Desfazer',hint:'Dica',restart:'Reiniciar',
    গেম শুধু বার্তা পাঠায়। অ্যাপ ছাড়া (সরাসরি খুললে) ডেমো মোডে চলে — রিওয়ার্ড ছাড়া। */
 const $=id=>document.getElementById(id),root=document.documentElement;
 const Q=new URLSearchParams(location.search);
+const RSX={"en": {"rsT": "Restart level", "rsD": "Watch a short ad to restart this level from the beginning."}, "bn": {"rsT": "লেভেল রিস্টার্ট", "rsD": "এই লেভেল শুরু থেকে আবার চালাতে একটি ছোট অ্যাড দেখুন।"}, "hi": {"rsT": "लेवल रीस्टार्ट", "rsD": "इस लेवल को शुरू से दोबारा खेलने के लिए एक छोटा विज्ञापन देखें।"}, "ur": {"rsT": "لیول ری اسٹارٹ", "rsD": "اس لیول کو شروع سے دوبارہ کھیلنے کے لیے ایک مختصر اشتہار دیکھیں۔"}, "ar": {"rsT": "إعادة المستوى", "rsD": "شاهد إعلانًا قصيرًا لإعادة هذا المستوى من البداية."}, "fr": {"rsT": "Recommencer le niveau", "rsD": "Regardez une courte pub pour recommencer ce niveau depuis le début."}, "es": {"rsT": "Reiniciar nivel", "rsD": "Mira un anuncio corto para reiniciar este nivel desde el principio."}, "id": {"rsT": "Ulangi level", "rsD": "Tonton iklan singkat untuk mengulang level ini dari awal."}, "tr": {"rsT": "Seviyeyi yeniden başlat", "rsD": "Bu seviyeyi baştan başlatmak için kısa bir reklam izleyin."}, "pt": {"rsT": "Reiniciar nível", "rsD": "Assista a um anúncio curto para reiniciar este nível do início."}};for(const l in RSX)Object.assign(I18N[l],RSX[l]);
 const LANG=I18N[Q.get('lang')]?Q.get('lang'):'en';
 const L=I18N[LANG],E=I18N.en;
 const t=(k,v)=>{let s=L[k]||E[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
@@ -255,7 +256,7 @@ function call(type,data,timeout){
 function localHost(type,d){
   const g=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
   const s=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  if(type==='hello')return Promise.resolve({ok:true,cleared:g('lf5_dcl',0),locked:g('lf5_dlk',[]),daily_max:25,daily_left:25,reward:0,max_level:550,lang:LANG});
+  if(type==='hello')return Promise.resolve({ok:true,cleared:g('lf5_dcl',0),locked:g('lf5_dlk',[]),daily_max:25,daily_left:25,reward:0,max_level:1050,lang:LANG});
   if(type==='complete'){const c=Math.max(g('lf5_dcl',0),d.level);s('lf5_dcl',c);return Promise.resolve({ok:true,rewarded:false,reward:0,cleared:c,daily_left:25})}
   if(type==='lock'){const a=g('lf5_dlk',[]);if(!a.includes(d.level))a.push(d.level);s('lf5_dlk',a);return Promise.resolve({ok:true})}
   if(type==='unlock'){s('lf5_dlk',g('lf5_dlk',[]).filter(x=>x!==d.level));return Promise.resolve({ok:true})}
@@ -265,7 +266,7 @@ function localHost(type,d){
 
 /* ═══════════════ গেমের অবস্থা ═══════════════ */
 let level=1,C=4,R=5,open=[],sol=[],path=[],cells=[],drag=false,total=0,won=false,snd=true;
-let cleared=0,locked=new Set(),dailyLeft=25,dailyMax=25,reward=0,MAXL=550;
+let cleared=0,locked=new Set(),dailyLeft=25,dailyMax=25,reward=0,MAXL=1050;
 let mistakes=0,blocked=true,snap=null,failSnap=null,ready=false;
 let used={};
 try{used=JSON.parse(localStorage.getItem('lf5_used')||'{}')||{}}catch(e){}
@@ -274,6 +275,8 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function nbs(i,C,R){const r=Math.floor(i/C),c=i%C,a=[];if(r>0)a.push(i-C);if(r<R-1)a.push(i+C);if(c>0)a.push(i-1);if(c<C-1)a.push(i+1);return a}
 function params(n){
   if(n<=4)return{C:3+(n>2),R:4,ratio:1,easy:1,cand:10,wp:.9};
+  if(n>550){const u=(n-551)/499;const C=9+(u>.45?1:0);
+    return{C,R:Math.min(14,11+Math.floor(u*4)+(n%3==0?1:0)),ratio:.96,easy:0,cand:50,wp:.5};}
   const t=(n-5)/545,C=5+Math.min(4,Math.floor(t*5));
   return{C,R:Math.min(12,C+1+(n%3==0?1:0)+(t>.3?1:0)+(t>.6?1:0)+(t>.85?1:0)),ratio:.88+.09*t,easy:0,cand:26+Math.floor(t*24),wp:.5};
 }
@@ -325,7 +328,7 @@ function pcount(op,s,tot,C,R){
 const cache={};
 function build(n){
   if(cache[n])return cache[n];
-  const p=params(n),rand=rng(n*7919+13);
+  const p=params(n),rand=rng(n*7919+13+(n===36||n===40||n===92||n===109?7777:0));   // এই ৪টা লেভেল আগে অন্য লেভেলের হুবহু কপি ছিল
   let best=null,bs=-Infinity;
   for(let k=0;k<p.cand;k++){
     const w=gen(Math.floor(p.C*p.R*p.ratio),rand,p.C,p.R,p.wp);
@@ -337,7 +340,7 @@ function build(n){
   }
   return cache[n]={C:p.C,R:p.R,sol:best};
 }
-function tier(n){return n<=4?'EASY':n<=100?'HARD':n<=250?'EXPERT':n<=400?'INSANE':'NIGHTMARE'}
+function tier(n){return n<=4?'EASY':n<=100?'HARD':n<=250?'EXPERT':n<=400?'INSANE':n<=700?'NIGHTMARE':'LEGEND'}
 let ac;
 function beep(f,d=.06,v=.08){
   if(!snd)return;
@@ -499,12 +502,12 @@ $('hint').onclick=async()=>{
   if(!won)blocked=false;
   hud();
 };
-$('reset').onclick=()=>{
+$('reset').onclick=async()=>{
   if(won||blocked)return;
   if(path.length<=1)return;
-  const before=path.slice();
-  path=[sol[0]];draw();
-  mistake(before);   // Restart-এ আঁকা লাইন মুছে যায়, তাই এটাও ১টা ভুল
+  if(!(await askAd('rsT','rsD')))return;   // প্রতিবার রিস্টার্টে অ্যাড
+  if(won||blocked||path.length<=1)return;
+  path=[sol[0]];draw();hud();
 };
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
 
@@ -603,7 +606,7 @@ $('next').onclick=()=>{
 function menu(){
   const lg=$('lg');lg.innerHTML='';
   $('selT').textContent=t('levels');$('cl').textContent='✕';
-  [['EASY',1,4],['HARD',5,100],['EXPERT',101,250],['INSANE',251,400],['NIGHTMARE',401,550]].forEach(([n,a,b])=>{
+  [['EASY',1,4],['HARD',5,100],['EXPERT',101,250],['INSANE',251,400],['NIGHTMARE',401,700],['LEGEND',701,1050]].forEach(([n,a,b])=>{
     const h=document.createElement('h4');h.textContent=`${n} · ${a}–${b}`;lg.appendChild(h);
     for(let i=a;i<=Math.min(b,MAXL);i++){
       const bt=document.createElement('button');
@@ -645,7 +648,7 @@ async function boot(){
   }
   cleared=+r.cleared||0;locked=new Set((r.locked||[]).map(Number));
   dailyLeft=typeof r.daily_left==='number'?r.daily_left:25;dailyMax=+r.daily_max||25;
-  reward=+r.reward||0;MAXL=+r.max_level||550;
+  reward=+r.reward||0;MAXL=+r.max_level||1050;
   let cur=+localStorage.getItem('lf5_cur')||cleared+1;
   if(cur>cleared+1)cur=cleared+1;
   if(cur===cleared+1&&dailyLeft<=0)cur=Math.max(1,cleared);

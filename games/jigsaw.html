@@ -83,7 +83,7 @@ id:{ttl:'Puzzle World',nLevels:'{n} level',album:'Album saya',guide:'Gambar pand
 tr:{ttl:'Puzzle World',nLevels:'{n} seviye',album:'Albümüm',guide:'Rehber resim',table:'Masa rengi',back:'Yapboza dön',addPh:'Fotoğraf ekle',pick:'Bir fotoğraf seçin, sonra parça sayısını.',typeN:'Ya da bir sayı yazın',fit:'Yapbozunuz: {n} parça ({c} yatay, {r} dikey)',go:'Yapbozu başlat',drop:'Fotoğrafı kaldır',done:'Yapboz tamamlandı!',mine:'Fotoğrafım',pcs:'parça',pts:'puan',winTxt:'{st} {nm}. {m} hamle, {s} saniye. +{g} puan.',stFull:'Depolama dolu. Yeni fotoğraflar sayfa kapanınca kaybolur.',stExtra:'Albüm {n} fotoğraf alır. Eklemek için birini kaldırın.',stBad:'Bazı dosyalar açılamadı. JPG veya PNG deneyin.',stAdd:'Fotoğraflar eklendi.',photoAlt:'Fotoğraf {n}',load:'Yapboz yükleniyor…',noLoose:'Boşta parça kalmadı',ownNote:'Kendi fotoğraflarınız ödül vermez.'},
 pt:{ttl:'Puzzle World',nLevels:'{n} níveis',album:'Meu álbum',guide:'Imagem guia',table:'Cor da mesa',back:'Voltar ao puzzle',addPh:'Adicionar fotos',pick:'Escolha uma foto e depois o número de peças.',typeN:'Ou digite um número',fit:'Seu puzzle: {n} peças ({c} na largura, {r} na altura)',go:'Iniciar puzzle',drop:'Remover foto',done:'Puzzle completo!',mine:'Minha foto',pcs:'peças',pts:'pontos',winTxt:'{st} {nm}. {m} jogadas, {s} segundos. +{g} pontos.',stFull:'Armazenamento cheio. Fotos novas serão perdidas ao fechar a página.',stExtra:'O álbum guarda {n} fotos. Remova uma para adicionar mais.',stBad:'Não foi possível abrir alguns arquivos. Tente JPG ou PNG.',stAdd:'Fotos adicionadas.',photoAlt:'Foto {n}',load:'Carregando puzzle…',noLoose:'Não restam peças soltas',ownNote:'Fotos próprias não dão recompensa.'}
 };
-GM.init('jigsaw',600,JI);const T=GM.t;
+GM.init('jigsaw',1050,JI);const T=GM.t;
 const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d'),S=900,KEY='gm-jigsaw-v1';
 const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const TABLES=['#7a4b2b','#2f5d4c','#2f4770','#4a3b52'].map(col=>{const c=make(400,400),x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,400,400);for(let i=0;i<420;i++){x.fillStyle=i%2?'#ffffff0d':'#00000018';x.fillRect(Math.random()*400,Math.random()*400,40+Math.random()*200,1+Math.random()*3)}for(let a=0;a<400;a+=100){x.fillStyle='#0005';x.fillRect(0,a,400,2)}return c});
@@ -95,6 +95,7 @@ const TIMES=[['#2d6cb5','#c3dcee','#fff6dd','Noon'],['#3b3470','#f4a06a','#ffc36
 const KINDS=['','Cat','Tiger','Lion','Elephant','Taj Mahal','Pyramids','Eiffel Tower','Mount Fuji'];
 const nameOf=k=>document.documentElement.lang==='en'?`${KINDS[k%9]||THEMES[k%5]}, ${TIMES[(k/5|0)%4][3].toLowerCase()}`:T('lvl')+' '+(k+1);
 const GRIDS=[[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,7],[7,7],[7,8],[8,8],[8,9],[9,9],[9,10],[10,10]];
+const GRIDS2=GRIDS.concat([[10,11],[11,11],[11,12],[12,12]]),gridOf=k=>k<600?GRIDS[k%15]:GRIDS2[k%19];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 function land3d(k,R){
@@ -227,7 +228,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({G,coins,stars}))}ca
 let runTok=0;
 const ld=on=>{$('#ld').hidden=!on;if(on)$('#ld').textContent=T('load')};
 function start(old,level){
- let k=level??(G?G.k:0);const[n,m]=k=='own'?own||[G.n,G.m]:GRIDS[k%15],N=n*m,bits=()=>Array.from({length:N},()=>Math.random()<.5?1:-1);
+ let k=level??(G?G.k:0);const[n,m]=k=='own'?own||[G.n,G.m]:gridOf(k),N=n*m,bits=()=>Array.from({length:N},()=>Math.random()<.5?1:-1);
  G=old||{k,n,m,photo:G?G.photo:null,h:bits(),v:bits(),s:1,loose:shuffle([...Array(N).keys()]).map(i=>({i,x:.08+Math.random()*.84,y:Math.random(),a:Math.random()*.5-.25})),done:[],secs:0,moves:0,ghost:true,bg:G?G.bg:0};
  $('#win').style.display='none';$('#levels').className='';hintId=-1;drag=null;sprites=null;
  const tok=++runTok;ld(true);labels();dly();
@@ -283,7 +284,7 @@ cv.onpointerup=cv.onpointercancel=e=>{
  }
  hud();save();
 };
-$('#new').onclick=()=>start();
+$('#new').onclick=async()=>{if(!G||(!G.done.length&&!G.moves))return;if(await GM.restartAsk())start()};
 function finish(fresh){
  const N=G.n*G.m,own=G.k=='own';
  if(fresh){G.gain=N*5;coins+=G.gain;G.got=G.moves<=N*1.3?3:G.moves<=N*2?2:1;beep(990);if(!own)stars[G.k]=Math.max(G.got,stars[G.k]||0);save()}
@@ -313,7 +314,7 @@ function build(){
 }
 function openMap(){
  if(!made)build();const s=GM.st,cl=s.cleared;
- [...$('#grid').children].forEach((b,k)=>{const n=k+1,[c,m]=GRIDS[k%15],lk=s.locked.has(n),wait=n===cl+1&&s.dailyLeft<=0&&!lk;
+ [...$('#grid').children].forEach((b,k)=>{const n=k+1,[c,m]=gridOf(k),lk=s.locked.has(n),wait=n===cl+1&&s.dailyLeft<=0&&!lk;
   b.disabled=n>cl+1;b.className=lk?'lk':wait?'x':'';
   b.lastChild.textContent=`${n>cl+1||lk?'🔒 ':wait?'⏳ ':''}${n} ${'★'.repeat(n<=cl?(stars[k]||1):0)} ${c*m} ${T('pcs')}`});
  $('#levels').className='on';const cur=Math.min(G.k=='own'?cl:G.k,s.max-1,cl);$('#grid').children[Math.max(0,cur)].scrollIntoView({block:'center'});busy=true;setTimeout(work,50);dly();
@@ -357,7 +358,7 @@ setInterval(()=>{if(G&&!document.hidden){if(G.done.length<G.n*G.m){G.secs++;save
 new ResizeObserver(()=>{if(cv.clientWidth&&G)layout()}).observe(cv);
 let old;try{const d=JSON.parse(localStorage.getItem(KEY));if(d){old=d.G?.m?d.G:undefined;coins=d.coins||0;stars=d.stars||{}}}catch(e){}
 const AD=' <span class="gm-adb">AD</span>';
-function labels(){const own=!G||G.k=='own';$('#hint').innerHTML='💡 '+T('hint')+(own?'':AD);$('#ghost').textContent=T('guide');$('#bg').textContent=T('table');$('#new').textContent='⟲ '+T('restart')}
+function labels(){const own=!G||G.k=='own';$('#hint').innerHTML='💡 '+T('hint')+(own?'':AD);$('#ghost').textContent=T('guide');$('#bg').textContent=T('table');$('#new').innerHTML='⟲ '+T('restart')+AD}
 function initLabels(){$('#ttl').textContent=T('ttl');$('#open').textContent=T('nLevels',{n:GM.st.max});$('#mine').textContent=T('album');$('#close').textContent=T('back');$('#shut').textContent=T('back');
  $('#addT').textContent=T('addPh');$('#note').textContent=T('pick');$('#typeT').textContent=T('typeN');$('#go').textContent=T('go');$('#drop').textContent=T('drop');document.title=T('ttl')}
 async function boot(){

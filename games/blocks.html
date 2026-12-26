@@ -130,15 +130,15 @@ pt:{lines:'Linhas restantes',gemsL:'Gemas restantes',score:'Pontos',rotate:'Gira
 m1:'Arraste um bloco para o tabuleiro, ou toque num bloco e depois numa casa.',m3:'Limpe as gemas completando a linha ou coluna delas.',mIce:'Blocos gelados precisam de duas limpezas.',mGoal:'Complete linhas e colunas para atingir a meta.',
 mBreak:'Toque numa casa preenchida para quebrá-la.',mHam:'Toque em qualquer bloco do tabuleiro para quebrá-lo.',mChoose:'Escolha um bloco primeiro.',mFit:'Não cabe ali. Tente outra casa.',mNew:'Blocos novos!',mHint:'As casas piscando mostram onde cabe.',mNoSpace:'Sem espaço. Use o martelo ou embaralhar.',
 noSpaceT:'Sem espaço',noSpaceD:'Nenhum bloco cabe. Assista a um anúncio curto para novos blocos e continuar. Se sair, este nível fica bloqueado.',winT:'Nível {n} concluído!',res:'Pontos {s}, {m} blocos usados',blk:'Nível {n} / {t}'}};
-GM.init('blocks',700,BI);const T=GM.t;
+GM.init('blocks',1050,BI);const T=GM.t;
 const $=id=>document.getElementById(id),N=8;
 const COL=[['#22c7f5','#0d6f9c'],['#ffc22e','#a96d00'],['#ff4d73','#9c1c3d'],['#3fdc74','#17813d'],['#a873ff','#5c32ab'],['#ff8b3d','#a84808']];
 const SHAPES=['#','##','###','#.|##','##|##','####','###|.#.','#.|#.|##','##.|.##','#####','###|###','#..|#..|###','.#.|###|.#.','###|###|###']
 .map(s=>s.split('|').flatMap((l,r)=>[...l].flatMap((ch,c)=>ch=='#'?[[r,c]]:[])));
 let save={stars:{},mute:false,cur:0};
 try{Object.assign(save,JSON.parse(localStorage.getItem('bp3d100'))||{})}catch(e){}
-let TOTAL=700;const WORLDS=[['Sapphire','#2f6bd8','#1b2a78'],['Emerald','#1f9d72','#0c4a45'],['Amethyst','#8a4fd8','#3b1b72'],['Ruby','#c9406a','#601743'],['Sunset','#e07a35','#6e2a3f'],['Ocean','#1798b8','#0d3d66'],['Royal','#a98624','#3d2a5e']];
-const world=n=>(n-1)/100|0,need=n=>n<=100?3+(n/8|0):8+(n*5)%8;
+let TOTAL=1050;const WORLDS=[['Sapphire','#2f6bd8','#1b2a78'],['Emerald','#1f9d72','#0c4a45'],['Amethyst','#8a4fd8','#3b1b72'],['Ruby','#c9406a','#601743'],['Sunset','#e07a35','#6e2a3f'],['Ocean','#1798b8','#0d3d66'],['Royal','#a98624','#3d2a5e'],['Aurora','#17b890','#0b4a3f'],['Galaxy','#5b6ee8','#1a1f5e'],['Volcano','#e0553a','#5a1a14'],['Crystal','#33b5e5','#12385e']];
+const world=n=>(n-1)/100|0,need=n=>n<=100?3+(n/8|0):8+(n*5)%8+(n>700?Math.floor((n-700)/70):0);
 let hammers,mixes,armed,combo;
 function banner(t){const b=$('banner');b.textContent=t;b.className='';void b.offsetWidth;b.className='show'}
 const persist=()=>{try{localStorage.setItem('bp3d100',JSON.stringify(save))}catch(e){}};
@@ -158,7 +158,7 @@ function start(n){
  lv=n;score=moves=0;sel=-1;busy=false;left=need(n);hammers=GM.toolUsed(n,'hammer')?0:1;mixes=GM.toolUsed(n,'shuffle')?0:1;armed=false;combo=0;
  const W=WORLDS[world(n)];if(document.body){document.body.style.setProperty('--w1',W[1]);document.body.style.setProperty('--w2',W[2])}
  grid=[...Array(N)].map(()=>Array(N).fill(null));
- const rnd=seeded(n*7919),gems=n<3?0:Math.min(14,2+(n/7|0)),stones=Math.min(16,n/5|0),ice=n<30?0:Math.min(8,(n-20)/10|0);
+ const rnd=seeded(n*7919),hi=n>700,gems=n<3?0:Math.min(hi?18:14,2+(n/7|0)),stones=Math.min(hi?20:16,Math.max(n>1?1+n%4:0,n/5|0)),ice=n<30?0:Math.min(hi?12:8,(n-20)/10|0);
  let todo=gems+stones,made=0;
  for(let t=0;todo&&t<900;t++){const r=2+(rnd()*6|0),c=rnd()*8|0;
   if(grid[r][c]||grid[r].filter(Boolean).length>4||grid.filter(x=>x[c]).length>4)continue;
@@ -174,7 +174,7 @@ function start(n){
 function openLevel(n){const c=GM.canOpen(n);if(c==='bad')return false;if(c==='first'){GM.toast(T('first'));return false}if(c==='daily'){GM.dailyModal(()=>map());return false}start(n);return true}
 function freshPieces(){for(let k=0;k<80;k++){const p=[newPiece(),newPiece(),newPiece()],old=pieces;pieces=p;const ok=anyMove();pieces=old;if(ok)return p}return[{s:SHAPES[0],c:0},newPiece(),newPiece()]}
 const AD=' <span class="gm-adb">AD</span>';
-function labels(){$('map').textContent='☰ '+T('levels');$('g1').textContent=T('lines');$('g2').textContent=T('gemsL');$('g3').textContent=T('score');$('rot').textContent='↻ '+T('rotate');$('hint').innerHTML='💡 '+T('hint')+AD;$('ham').innerHTML='🔨 '+T('hammer')+AD;$('mix').innerHTML='🔀 '+T('shuffle')+AD;$('re').textContent='⟲ '+T('restart');const s=GM.st;$('dly').textContent=s.ready?T('today')+' '+(s.dailyMax-s.dailyLeft)+'/'+s.dailyMax:''}
+function labels(){$('map').textContent='☰ '+T('levels');$('g1').textContent=T('lines');$('g2').textContent=T('gemsL');$('g3').textContent=T('score');$('rot').textContent='↻ '+T('rotate');$('hint').innerHTML='💡 '+T('hint')+AD;$('ham').innerHTML='🔨 '+T('hammer')+AD;$('mix').innerHTML='🔀 '+T('shuffle')+AD;$('re').innerHTML='⟲ '+T('restart')+AD;const s=GM.st;$('dly').textContent=s.ready?T('today')+' '+(s.dailyMax-s.dailyLeft)+'/'+s.dailyMax:''}
 const gemCount=()=>grid.flat().filter(v=>v&&v.gem).length;
 const say=t=>$('msg').textContent=t;
 function paint(el,v,extra=''){el.className='cell'+((+el.dataset.i+(el.dataset.i>>3))%2?' alt':'')+(v?' on':'')+(v&&v.gem?' gem':'')+(v&&v.ice?' ice':'')+extra;if(v){el.style.setProperty('--c',COL[v.c][0]);el.style.setProperty('--d',COL[v.c][1])}}
@@ -232,7 +232,7 @@ function check(){
   modal(`<h2>${T('winT',{n:lv})}</h2><p style="font-size:34px;margin:6px;color:#ffe071">${'★'.repeat(st)+'☆'.repeat(3-st)}</p><p>${T('res',{s:score,m:moves})}</p><p id="rwd" style="color:#ffe071;min-height:1.3em"></p>`);
   nextB=button(T('next'),()=>openLevel(lvl+1));nextB.hidden=true;
   resB=button(T('retry'),()=>{if(fin.retry)fin.retry()});resB.hidden=true;
-  button(T('restart'),()=>start(lvl));button(T('levels'),()=>map());paintWin()}
+  button(T('restart'),async()=>{if(await GM.restartAsk())start(lvl)});button(T('levels'),()=>map());paintWin()}
  else if(!anyMove()){if(hammers||mixes)return say(T('mNoSpace'));busy=true;beep(100,.5);
   GM.fail({level:lv,title:T('noSpaceT'),text:T('noSpaceD'),onContinue:()=>{pieces=freshPieces();sel=-1;busy=false;draw()},onLeave:()=>map()})}}
 function map(w){
@@ -248,7 +248,7 @@ $('ham').onclick=async()=>{if(busy)return;if(armed){say(T('mHam'));return}if(!ha
  busy=true;const ok=await GM.toolAsk(lv,'hammer');busy=false;if(!ok)return;armed=true;sel=-1;draw();say(T('mHam'))};
 $('mix').onclick=async()=>{if(busy||!mixes)return;busy=true;const ok=await GM.toolAsk(lv,'shuffle');busy=false;if(!ok)return;
  mixes--;sel=-1;armed=false;pieces=freshPieces();beep(500,.15);draw();say(T('mNew'));check()};
-$('re').onclick=()=>start(lv);
+$('re').onclick=async()=>{if(busy||!moves)return;if(await GM.restartAsk())start(lv)};
 $('snd').onclick=()=>{save.mute=!save.mute;persist();$('snd').textContent=save.mute?'🔇':'🔊'};
 $('rot').onclick=()=>{if(busy)return;if(sel<0||!pieces[sel])return say(T('mChoose'));pieces[sel].s=rotate(pieces[sel].s);draw()};
 $('hint').onclick=async()=>{if(busy||!findMove())return;busy=true;const ok=await GM.toolAsk(lv,'hint');busy=false;if(!ok)return;

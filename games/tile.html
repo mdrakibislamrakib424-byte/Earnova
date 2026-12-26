@@ -64,7 +64,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
   <button class="gold" id="play"></button>
 </section>
 <section class="screen" id="game">
-  <div class="bar"><button id="back">☰</button><div><span id="lvT"></span> <span id="lv"></span><small id="info"></small><small id="dly"></small></div><button class="snd"></button></div>
+  <div class="bar"><button id="back">☰</button><div><span id="lvT"></span> <span id="lv"></span><small id="info"></small><small id="dly"></small></div><button id="rst" aria-label="Restart">⟲</button><button class="snd"></button></div>
   <div id="meter"><i id="fill"></i></div>
   <div id="stage"><div id="board"></div></div>
   <div id="tray"></div>
@@ -252,7 +252,7 @@ function finish(win){
       $('over').className='on';
       $('next').onclick=()=>openLevel(level+1);
       $('resave').onclick=()=>{if(fin.retry)fin.retry()};
-      $('again').onclick=()=>start(level);$('menu').onclick=home;
+      $('again').onclick=async()=>{if(await GM.restartAsk())start(level)};$('menu').onclick=home;
       paintCard();
     }else{
       GM.fail({level,title:T('trayFull'),onContinue:revive,onLeave:home});
@@ -326,6 +326,7 @@ function home(){
   document.querySelectorAll('.snd').forEach(e=>e.textContent=save.sound?'🔊':'🔇');
 }
 $('back').onclick=home;
+$('rst').onclick=async()=>{if(ended||!tiles.some(t=>!t.on))return;if(await GM.restartAsk())start(level)};
 
 document.querySelectorAll('.snd').forEach(e=>e.onclick=()=>{save.sound=!save.sound;keep();e.textContent=save.sound?'🔊':'🔇';document.querySelectorAll('.snd').forEach(o=>o.textContent=e.textContent)});
 addEventListener('resize',()=>{if($('game').classList.contains('on'))draw()});

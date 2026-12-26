@@ -1756,3 +1756,30 @@ body.dark .gm-prog{background:rgba(15,47,79,.18)}
 /* ═══ UPDATE 34 — 🏹 Arrow Masters (গেম কার্ডের নিয়ম-লাইন) ═══ */
 .gm-how{font-size:12px;color:#64748b;margin:2px 0 8px;line-height:1.5}
 body.dark .gm-how{color:#2b3946}
+
+/* ═══ UPDATE 36 — গেম কার্ড (অফারওয়াল কার্ডের মতো) ═══ */
+.gmc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.gmc{position:relative;overflow:hidden;border-radius:20px;min-height:176px;padding:14px 12px 12px;cursor:pointer;color:#fff;background:var(--gmc-grad);box-shadow:0 6px 24px var(--gmc-shadow,rgba(37,99,235,.25));transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;display:flex;flex-direction:column;justify-content:flex-end;text-align:start;-webkit-tap-highlight-color:transparent}
+.gmc::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 25%,rgba(0,0,0,.42));pointer-events:none}
+.gmc:active{transform:scale(.96)}
+.gmc:last-child:nth-child(odd){grid-column:1/-1}
+.gmc-glow{position:absolute;top:-30px;right:-30px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.15);pointer-events:none}
+.gmc-badge{position:absolute;top:12px;right:10px;font-size:9px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:20px;text-transform:uppercase;color:#fff;backdrop-filter:blur(8px);z-index:1}
+.gmc-b-hot{background:rgba(239,68,68,.9)}.gmc-b-new{background:rgba(16,185,129,.9)}.gmc-b-top{background:rgba(245,158,11,.9)}
+.gmc-icon{position:absolute;top:12px;left:12px;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(255,255,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.2);overflow:hidden;z-index:1}
+.gmc-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gmc-icon.hasimg b{display:none}
+.gmc-body{position:relative;z-index:1}
+.gmc-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;line-height:1.25;margin-bottom:3px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.gmc-lv{font-size:11px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:5px}
+.gmc-prog{height:6px;border-radius:6px;background:rgba(0,0,0,.28);overflow:hidden;margin-bottom:6px}
+.gmc-prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#fde68a,#fff);transition:width .3s}
+.gmc-earn{font-size:11px;font-weight:700;color:rgba(255,255,255,.88)}
+.gmc-earn span{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff}
+.gmc-today{font-size:10px;font-weight:700;color:rgba(255,255,255,.75);margin-top:2px}
+.gmc-arrow{position:absolute;bottom:12px;right:12px;font-size:20px;color:rgba(255,255,255,.75);z-index:1}
+.gmc-sp,.gmc-retry{padding:6px 0}
+.gmc-retry{font-size:11px;font-weight:800;text-decoration:underline}
+body.dark .gmc{filter:brightness(.94)}
+.gm-hows{margin-top:8px;padding-inline-start:18px;font-size:12px;line-height:1.5}
+@media(max-width:380px){.gmc{min-height:164px}.gmc-icon{width:50px;height:50px}}
