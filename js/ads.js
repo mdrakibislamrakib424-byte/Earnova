@@ -143,7 +143,7 @@ function stopAutoInterstitialLoop(){
 // আসে না; ৪ মিনিট পর ঢুকলে আবার আসে। navTo() (js/app-events.js) থেকে কল হয়।
 const PAGE_ENTRY_AD_COOLDOWN_MS = 4 * 60 * 1000; // ৪ মিনিট
 // এই পেজগুলোর নিজস্ব অ্যাড-ফ্লো আছে বা লগইনের আগের পেজ — ডাবল অ্যাড এড়াতে বাদ
-const PAGE_ENTRY_AD_SKIP_PAGES = new Set(['unlock','wallframe','verify','login','register','forgot','quiz','games','gameplay']);
+const PAGE_ENTRY_AD_SKIP_PAGES = new Set(['unlock','wallframe','verify','login','register','forgot','quiz','gameplay']);   // (update37) 'games' তালিকা পেজে ঢুকলেও এখন অ্যাড আসে; গেমের ভেতরে (gameplay) গেম নিজের অ্যাড-ফ্লো চালায়
 async function maybeShowPageEntryAd(page){
   if(!S.user) return;
   if(PAGE_ENTRY_AD_SKIP_PAGES.has(page)) return;

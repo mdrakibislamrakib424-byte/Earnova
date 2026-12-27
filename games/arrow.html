@@ -25,9 +25,12 @@ h1{text-align:center;font-weight:400;font-size:calc(84*var(--u))}h2{flex:1;font-
 #end .row{flex-wrap:wrap}
 .grid .x{opacity:.4}.grid .lk{border:calc(5*var(--u)) solid #ff4d6d}
 .toast{position:fixed;left:50%;bottom:calc(60*var(--u));transform:translateX(-50%);background:#000c;color:#fff;padding:calc(20*var(--u)) calc(36*var(--u));border-radius:calc(44*var(--u));font-size:calc(34*var(--u));z-index:20;pointer-events:none;max-width:88vw;text-align:center}
+#splash{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;background:#4d4d4d;color:#dfdfdf;transition:opacity .25s}
+#splash .spn{font-size:calc(64*var(--u));font-weight:800;letter-spacing:.04em;margin-bottom:calc(48*var(--u))}
+#splash .spr{width:calc(84*var(--u));height:calc(84*var(--u));margin:0 auto;border-radius:50%;border:calc(10*var(--u)) solid #ffffff30;border-top-color:#ffc857;animation:spl .8s linear infinite}
+@keyframes spl{to{transform:rotate(360deg)}}
 </style>
-<canvas id="bg"></canvas><div id="splash" style="position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;background:#4d4d4d;color:#dfdfdf;font-size:calc(64*var(--u));white-space:pre-line">ARROW MASTERS
-v0.7.0</div>
+<canvas id="bg"></canvas><div id="splash"><div class="spw"><div class="spn">ARROW MASTERS</div><div class="spr"></div></div></div>
 <div id="game"><div class="row"><div><h1 id="lv"></h1><div id="info" style="color:var(--mu)"></div><div id="dly" style="color:var(--mu);font-size:calc(28*var(--u))"></div></div><span class="sp"></span><div id="hearts" style="font-size:calc(58*var(--u))"></div></div>
 <div id="wrap"><canvas id="c"></canvas></div><div class="row"><button id="undo"><span data-i="undo"></span><span class="adb">AD</span></button><button id="re"><span data-i="restart"></span><span class="adb">AD</span></button><button class="p" id="lvls" data-i="levels"></button></div>
 <div class="row"><button id="hint"><span data-i="hint"></span><span class="adb">AD</span></button><button id="set" data-i="settings"></button><button id="home" data-i="home"></button></div></div>
@@ -604,5 +607,6 @@ async function boot(){
   start(cur);
   if(!looping){looping=true;requestAnimationFrame(frame)}
 }
-setTimeout(()=>{const s=$('#splash');if(s)s.remove()},1200);look();applyI18n();boot();
+const hideSplash=()=>{const s=$('#splash');if(!s)return;s.style.opacity=0;setTimeout(()=>s.remove(),260)};   // লোডিং শুধু গেমে ঢোকা পর্যন্ত, তারপর আর আসে না
+look();applyI18n();boot().then(hideSplash,hideSplash);
 </script>

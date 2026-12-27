@@ -1783,3 +1783,14 @@ body.dark .gm-how{color:#2b3946}
 body.dark .gmc{filter:brightness(.94)}
 .gm-hows{margin-top:8px;padding-inline-start:18px;font-size:12px;line-height:1.5}
 @media(max-width:380px){.gmc{min-height:164px}.gmc-icon{width:50px;height:50px}}
+
+/* ═══ UPDATE 37 — গেম লোডিং: iframe লোড না হওয়া পর্যন্ত স্পিনার ═══ */
+.gm-ldr{position:absolute;left:0;right:0;bottom:0;top:52px;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none}
+.gm-frame{position:relative;z-index:1;background:transparent}
+
+
+/* UPDATE 37 — Quick Actions দ্বিতীয় সারি (Daily Bonus · Games · Boost) */
+.qa-grid3{grid-template-columns:repeat(3,1fr);margin-top:2px}
+.qa-grid3 .qa-item:nth-child(1) .qa-ic img{animation-delay:-.4s}
+.qa-grid3 .qa-item:nth-child(2) .qa-ic img{animation-delay:-1.2s}
+.qa-grid3 .qa-item:nth-child(3) .qa-ic img{animation-delay:-2s}

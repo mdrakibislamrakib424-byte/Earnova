@@ -847,7 +847,39 @@ function buildQuickActions(){
         <span class="qa-lb">${it.label}</span>
       </button>`).join('')}
     </div>
+    <div class="qa-grid qa-grid3">
+      ${buildQuickActions2()}
+    </div>
   </div>`;
+}
+
+// দ্বিতীয় সারি: Daily Bonus · Games · Boost (আগের বড় কার্ডগুলোর কাজ হুবহু একই)
+function buildQuickActions2(){
+  const L=(typeof S!=='undefined'&&S.lang)||'en';
+  const safe=(f,d)=>{try{return typeof f==='function'?f():d}catch(e){return d}};
+  const lbBonus=safe(()=>ezTx('bT'),'Daily Bonus');
+  const lbGames=safe(()=>ezGamesT('title'),'Games');
+  const lbBoost=safe(()=>bxT('shortTitle'),'Boost');
+  const items=[
+    {attr:'data-ezbonus="1"', icon:'🎁', label:lbBonus, img:'icons/qa-bonus.png'},
+    {attr:'data-page="games"', icon:'🎮', label:lbGames, img:'icons/qa-games.png'},
+    {attr:'onclick="qaBoostOpen()"', icon:'🚀', label:lbBoost, img:'icons/qa-boost.png'},
+  ];
+  return items.map(it=>`<button class="qa-item" type="button" ${it.attr}>
+        <span class="qa-ic">
+          <img src="${it.img}" alt="" loading="lazy"
+            onload="this.parentNode.classList.add('hasimg')"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span style="display:none">${it.icon}</span>
+        </span>
+        <span class="qa-lb">${it.label}</span>
+      </button>`).join('');
+}
+function qaBoostOpen(){
+  const link=String((typeof CFG!=='undefined'&&CFG&&CFG.boostSiteLink)||'').trim();
+  if(link){ openLink(link); return; }
+  const m={en:'Boost is not available right now',bn:'বুস্ট এখন চালু নেই',hi:'बूस्ट अभी उपलब्ध नहीं है',ar:'الميزة غير متاحة حاليًا',tr:'Boost şu an kullanılamıyor',es:'Boost no está disponible ahora',fr:'Boost indisponible pour le moment',id:'Boost belum tersedia',ur:'بوسٹ ابھی دستیاب نہیں',pt:'Boost indisponível no momento'};
+  toast(m[(typeof S!=='undefined'&&S.lang)||'en']||m.en,'w');
 }
 
 function buildRecentActivities(){
@@ -1137,8 +1169,6 @@ function buildHome(){
   ${hxBuildHero()}
 
   ${buildQuickActions()}
-  ${buildQuizHomeCard()}
-  ${typeof gamesHomeCard==='function'?gamesHomeCard():''}
   ${buildRecentActivities()}
   ${buildCommunityNews()}
 

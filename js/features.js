@@ -841,11 +841,11 @@ function buildQuizHomeCard(){
 // • এই অংশ আগের কোনো ফাংশন মুছে না — শুধু wrap/override করে।
 // ═══════════════════════════════════════════════════════════════════════
 const BX_STR = {
-  en:{title:'Boost Followers & Likes', sub:'Grow your social accounts — visit BoostBD', go:'Open',
+  en:{title:'Boost Followers & Likes', shortTitle:'Boost', sub:'Grow your social accounts — visit BoostBD', go:'Open',
       open:'Open in browser ↗', loading:'Loading offers…',
       hint:'Offers not showing? Tap “Open in browser” above.',
       note:'Complete offers below — your reward is credited automatically.'},
-  bn:{title:'ফলোয়ার ও লাইক বুস্ট করুন', sub:'আপনার সোশ্যাল অ্যাকাউন্ট বাড়ান — BoostBD', go:'খুলুন',
+  bn:{title:'ফলোয়ার ও লাইক বুস্ট করুন', shortTitle:'বুস্ট', sub:'আপনার সোশ্যাল অ্যাকাউন্ট বাড়ান — BoostBD', go:'খুলুন',
       open:'ব্রাউজারে খুলুন ↗', loading:'অফার লোড হচ্ছে…',
       hint:'অফার না দেখালে উপরের “ব্রাউজারে খুলুন” চাপুন।',
       note:'নিচের অফারগুলো সম্পন্ন করুন — রিওয়ার্ড নিজে থেকেই জমা হবে।'},
@@ -1737,7 +1737,8 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     ov = document.createElement('div');
     ov.id='gmOv'; ov.dataset.g=gm.id;
     ov.innerHTML = `<div class="gm-bar"><button class="gm-back" id="gmBack" aria-label="Back">‹</button><span class="gm-tt">${gm.emoji} ${esc(gm.title)}</span></div>
-      <iframe id="gmFrame" class="gm-frame" src="${esc(gm.src)}?lang=${encodeURIComponent(lang())}&v=36" allow="autoplay" title="${esc(gm.title)}"></iframe>`;
+      <div class="gm-ldr"><div class="sp" style="margin:0"></div></div>
+      <iframe id="gmFrame" class="gm-frame" src="${esc(gm.src)}?lang=${encodeURIComponent(lang())}&v=37" allow="autoplay" title="${esc(gm.title)}"></iframe>`;
     document.body.appendChild(ov);
     document.body.classList.add('gm-open');
     document.getElementById('gmBack').onclick = ()=>{ S.page='games'; render(); window.scrollTo(0,0); };
@@ -1827,3 +1828,4 @@ function ezSkSchedule(){ clearTimeout(_ezSkTimer); _ezSkTimer = setTimeout(ezSkA
     }catch(e){ reply({ok:false,error:'EXC'}); }
   });
 })();
+
